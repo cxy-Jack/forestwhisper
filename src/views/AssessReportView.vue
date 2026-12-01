@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import { articles } from '@/data/articles'
@@ -330,7 +330,7 @@ const suggestReads = computed(() => {
   border-radius: 50%;
   background-repeat: no-repeat;
   background-size: 200% 200%;
-  animation: mascot-greet 600ms var(--lyxy-ease-out) 120ms both;
+  animation: mascot-greet 600ms var(--mt-ease) 120ms both;
 }
 
 @keyframes mascot-greet {
@@ -378,7 +378,7 @@ const suggestReads = computed(() => {
   border-radius: var(--mt-radius-md);
   color: var(--mt-muted);
   font-size: var(--mt-fs-sm);
-  transition: background-color 220ms var(--lyxy-ease-out);
+  transition: background-color 220ms var(--mt-ease);
 }
 
 .band-row.current {
@@ -465,7 +465,7 @@ const suggestReads = computed(() => {
   border-radius: inherit;
   background: var(--mt-accent);
   transform-origin: left center;
-  animation: dimension-grow 620ms var(--lyxy-ease-out) both;
+  animation: dimension-grow 620ms var(--mt-ease) both;
 }
 
 .dimension-track.resource > span {

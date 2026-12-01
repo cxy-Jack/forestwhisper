@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import WishCard from '@/components/WishCard.vue'
 import { useWishesStore } from '@/stores/wishes'
@@ -139,7 +139,7 @@ onMounted(() => {
   height: 96px;
   object-fit: contain;
   filter: drop-shadow(0 8px 14px rgb(0 0 0 / 0.12));
-  animation: mascot-float 5s var(--lyxy-ease-soft) infinite;
+  animation: mascot-float 5s var(--mt-ease) infinite;
 }
 
 @keyframes mascot-float {

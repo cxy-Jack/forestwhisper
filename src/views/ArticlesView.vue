@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, ref } from 'vue'
 import ArticleCard from '@/components/ArticleCard.vue'
 import { articles } from '@/data/articles'
@@ -69,7 +69,7 @@ function setTab(event: Event) {
       transparent 60%
     ),
     linear-gradient(140deg, var(--mt-surface) 0%, var(--mt-surface-2) 100%);
-  animation: lyxy-rise 520ms var(--lyxy-ease-out) both;
+  animation: lyxy-rise 520ms var(--mt-ease) both;
 }
 
 .reading-copy {
@@ -106,7 +106,7 @@ function setTab(event: Event) {
   border-radius: 16px;
   box-shadow: var(--mt-shadow);
   transform: rotate(3deg);
-  transition: transform 400ms var(--lyxy-ease-out);
+  transition: transform 400ms var(--mt-ease);
 }
 
 .reading-art:hover img {

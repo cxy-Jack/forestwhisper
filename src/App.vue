@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
 import { RouterView, useRouter } from 'vue-router'
 import AppNav from '@/components/AppNav.vue'
@@ -89,7 +89,7 @@ onUnmounted(() => {
 <style scoped>
 /* ── 开屏淡出 ───────────────────────────── */
 .splash-fade-leave-active {
-  transition: opacity 300ms var(--lyxy-ease-soft);
+  transition: opacity 300ms var(--mt-ease);
 }
 .splash-fade-leave-to {
   opacity: 0;
@@ -112,7 +112,7 @@ onUnmounted(() => {
   border-radius: var(--mt-radius-pill);
   background: linear-gradient(90deg, transparent, var(--mt-accent) 40%, var(--mt-sage));
   box-shadow: 0 0 12px color-mix(in srgb, var(--mt-accent) 50%, transparent);
-  animation: route-indeterminate 1.1s var(--lyxy-ease-soft) infinite;
+  animation: route-indeterminate 1.1s var(--mt-ease) infinite;
 }
 
 @keyframes route-indeterminate {
@@ -125,10 +125,10 @@ onUnmounted(() => {
 }
 
 .route-bar-enter-active {
-  transition: opacity 180ms var(--lyxy-ease-out);
+  transition: opacity 180ms var(--mt-ease);
 }
 .route-bar-leave-active {
-  transition: opacity 240ms var(--lyxy-ease-soft);
+  transition: opacity 240ms var(--mt-ease);
 }
 .route-bar-enter-from,
 .route-bar-leave-to {
@@ -139,7 +139,7 @@ onUnmounted(() => {
   min-height: 100vh;
   padding-top: var(--app-topbar-height);
   padding-left: 72px;
-  transition: padding-left 320ms var(--lyxy-ease-out);
+  transition: padding-left 320ms var(--mt-ease);
 }
 
 .app-content.sidebar-expanded {
@@ -152,14 +152,14 @@ onUnmounted(() => {
 
 .view-enter-active {
   transition:
-    opacity 280ms var(--lyxy-ease-out),
-    transform 280ms var(--lyxy-ease-out);
+    opacity 280ms var(--mt-ease),
+    transform 280ms var(--mt-ease);
 }
 
 .view-leave-active {
   transition:
-    opacity 140ms var(--lyxy-ease-soft),
-    transform 140ms var(--lyxy-ease-soft);
+    opacity 140ms var(--mt-ease),
+    transform 140ms var(--mt-ease);
 }
 
 .view-enter-from {
@@ -174,7 +174,7 @@ onUnmounted(() => {
 
 .backdrop-enter-active,
 .backdrop-leave-active {
-  transition: opacity 220ms var(--lyxy-ease-soft);
+  transition: opacity 220ms var(--mt-ease);
 }
 
 .backdrop-enter-from,

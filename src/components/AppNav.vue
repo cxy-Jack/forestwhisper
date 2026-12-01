@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
+import { computed, ref, watch } from 'vue'
 import { useTheme } from '@/composables/useTheme'
 import type { Theme } from '@/composables/useTheme'
-import AppModal from '@/components/AppModal.vue'
 import { useAuth } from '@/composables/useAuth'
 import { eventValue } from '@/maotaui'
 import mascotMain from '@/assets/mascot/lanzhu-main.png'
@@ -14,74 +13,46 @@ const { user } = useAuth()
 const searchOpen = ref(false)
 const settingsOpen = ref(false)
 const query = ref('')
-const searchInput = ref<HTMLInputElement | null>(null)
 const emit = defineEmits<{ toggleSidebar: [] }>()
 
-type Destination = { to: string; label: string; icon: string; desc: string }
-const destinations: Destination[] = [
+const destinations = [
   { to: '/', label: '首页', icon: 'house', desc: '回到首页' },
   { to: '/wishes', label: '心愿墙', icon: 'heart', desc: '写下想说的话' },
-  { to: '/assess', label: '心理测评', icon: 'clipboard-check', desc: '了解自己的状态' },
-  { to: '/articles', label: '阅读与书籍', icon: 'bookmark', desc: '有出处的心理学文章' },
-  { to: '/chat', label: '陪你聊聊', icon: 'message-square', desc: '找人说说' },
-  { to: '/breathe', label: '呼吸与冥想', icon: 'leaf', desc: '跟着做几轮呼吸' },
+  { to: '/assess', label: '心理测评', icon: 'clipboard-list', desc: '了解自己的状态' },
+  { to: '/articles', label: '阅读', icon: 'book-open', desc: '有出处的文章' },
+  { to: '/chat', label: '聊聊', icon: 'message-square', desc: '找人说说' },
+  { to: '/breathe', label: '呼吸', icon: 'leaf', desc: '跟着做几轮呼吸' },
   { to: '/profile', label: '我的足迹', icon: 'clock', desc: '看自己的记录' }
 ]
 
 const results = computed(() => {
-  const keyword = query.value.trim().toLowerCase()
-  if (!keyword) return destinations
+  const k = query.value.trim().toLowerCase()
+  if (!k) return destinations
   return destinations.filter(
-    (item) =>
-      item.label.toLowerCase().includes(keyword) || item.desc.toLowerCase().includes(keyword)
+    (item) => item.label.toLowerCase().includes(k) || item.desc.toLowerCase().includes(k)
   )
 })
 
-function setQuery(event: Event) {
-  query.value = (event.target as HTMLInputElement).value.slice(0, 40)
+function setQ(event: Event) {
+  query.value = eventValue(event).slice(0, 40)
 }
-
 function go(to: string) {
   searchOpen.value = false
   query.value = ''
   router.push(to)
 }
-
-function onSearchKeydown(event: KeyboardEvent) {
-  if (event.key === 'Enter' && results.value.length) {
-    event.preventDefault()
-    go(results.value[0].to)
-  }
+function onKeydown(event: KeyboardEvent) {
+  if (event.key === 'Enter' && results.value.length) go(results.value[0].to)
 }
-
-watch(searchOpen, async (open) => {
-  if (open) {
-    query.value = ''
-    await nextTick()
-    searchInput.value?.focus()
-  }
-})
-
-function primaryAction() {
-  emit('toggleSidebar')
-}
-
-function changeTheme(event: Event) {
-  setTheme(eventValue(event) as Theme)
-}
+watch(searchOpen, (open) => { if (!open) query.value = '' })
+function changeTheme(event: Event) { setTheme(eventValue(event) as Theme) }
 </script>
 
 <template>
   <header class="app-nav">
     <div class="nav-inner">
       <div class="nav-start">
-        <mao-button
-          variant="light"
-          size="sm"
-          icon
-          aria-label="展开或收起侧边栏"
-          @click="primaryAction"
-        >
+        <mao-button variant="light" size="sm" icon aria-label="侧边栏" @click="emit('toggleSidebar')">
           <mao-icon name="menu" size="18"></mao-icon>
         </mao-button>
 
@@ -94,44 +65,37 @@ function changeTheme(event: Event) {
         </RouterLink>
       </div>
 
-      <div class="actions">
+      <div class="nav-actions">
         <mao-button variant="light" size="sm" icon aria-label="搜索" @click="searchOpen = true">
           <mao-icon name="search" size="18"></mao-icon>
         </mao-button>
 
-        <mao-button
-          variant="light"
-          size="sm"
-          icon
-          aria-label="设置"
-          @click="settingsOpen = true"
-        >
-          <mao-icon name="settings-2" size="18"></mao-icon>
+        <mao-button variant="light" size="sm" icon aria-label="设置" @click="settingsOpen = true">
+          <mao-icon name="settings" size="18"></mao-icon>
         </mao-button>
 
-        <mao-button v-if="user" color="primary" size="sm" @click="router.push('/profile')">
-          <mao-icon name="user" size="16"></mao-icon>
+        <mao-button v-if="user" variant="light" size="sm" @click="router.push('/profile')">
+          <mao-avatar :label="(user.name || '匿').slice(0,1)" tone="accent" size="sm"></mao-avatar>
           {{ user.name }}
         </mao-button>
         <mao-button v-else color="primary" size="sm" @click="router.push('/login')">
-          <mao-icon name="user" size="16"></mao-icon>
+          <mao-icon name="log-in" size="16"></mao-icon>
           登录
         </mao-button>
       </div>
     </div>
 
-    <!-- 搜索 -->
-    <AppModal v-model:open="searchOpen" heading="搜索" size="md">
+    <!-- 搜索：用 MaoTaUI 原生 dialog -->
+    <mao-dialog :open="searchOpen" heading="搜索" size="md" closable @mt-close="searchOpen = false">
       <div class="search-box">
         <mao-icon name="search" size="18"></mao-icon>
         <input
-          ref="searchInput"
           type="text"
           :value="query"
           placeholder="搜索页面名称或功能…"
           aria-label="搜索页面"
-          @input="setQuery"
-          @keydown="onSearchKeydown"
+          @input="setQ"
+          @keydown="onKeydown"
         />
         <button v-if="query" class="clear-btn" type="button" aria-label="清空" @click="query = ''">
           <mao-icon name="x" size="14"></mao-icon>
@@ -139,11 +103,11 @@ function changeTheme(event: Event) {
       </div>
 
       <div class="result-meta">
-        <span>{{ query.trim() ? `找到 ${results.length} 个结果` : '所有页面' }}</span>
-        <span class="result-hint">↵ 打开 · esc 关闭</span>
+        <span>{{ query.trim() ? `找到 ${results.length} 个` : '所有页面' }}</span>
+        <span class="result-hint">↵ 打开 · Esc 关闭</span>
       </div>
 
-      <div v-if="results.length" class="result-list">
+      <div class="result-list">
         <button
           v-for="item in results"
           :key="item.to"
@@ -159,20 +123,14 @@ function changeTheme(event: Event) {
           <mao-icon class="result-arrow" name="arrow-right" size="16"></mao-icon>
         </button>
       </div>
-
-      <div v-else class="search-empty">
-        <img :src="mascotMain" alt="" />
-        <p>没找到相关页面</p>
-        <small>换个词试试，比如「呼吸」或「心愿」</small>
-      </div>
-    </AppModal>
+    </mao-dialog>
 
     <!-- 设置 -->
-    <AppModal v-model:open="settingsOpen" heading="设置" size="sm">
+    <mao-dialog :open="settingsOpen" heading="设置" size="sm" closable @mt-close="settingsOpen = false">
       <div class="settings-panel">
         <div class="settings-block">
           <div class="settings-label">
-            <mao-icon name="sun" size="17"></mao-icon>
+            <mao-icon name="palette" size="17"></mao-icon>
             <span>外观主题</span>
           </div>
           <mao-segmented label="主题" :value="theme" @mt-change="changeTheme">
@@ -180,13 +138,9 @@ function changeTheme(event: Event) {
             <mao-segment value="dark">深色</mao-segment>
           </mao-segmented>
         </div>
-
-        <div class="settings-note">
-          <span class="note-dot" aria-hidden="true"></span>
-          <p>主题偏好会保存在当前浏览器里，下次打开还是你选的样子。</p>
-        </div>
+        <mao-notice tone="blue">主题偏好会保存在浏览器里，下次打开还是你选的样子。</mao-notice>
       </div>
-    </AppModal>
+    </mao-dialog>
   </header>
 </template>
 
@@ -196,67 +150,54 @@ function changeTheme(event: Event) {
   inset: 0 0 auto 0;
   z-index: 20;
   height: var(--app-topbar-height);
-  background: color-mix(in srgb, var(--mt-bg) 94%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--mt-border) 55%, transparent);
-  animation: lyxy-fade 420ms var(--lyxy-ease-out) both;
+  background: color-mix(in srgb, var(--mt-bg) 92%, transparent);
+  border-bottom: 1px solid var(--mt-border);
+  backdrop-filter: saturate(1.2);
 }
 
 .nav-inner {
   height: 100%;
-  padding-inline: 12px;
+  padding-inline: var(--mt-space-3);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: var(--mt-space-3);
 }
 
 .nav-start {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--mt-space-2);
   min-width: 0;
 }
 
 .nav-brand {
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 0;
-  padding: 2px 4px;
+  gap: var(--mt-space-2);
+  padding: 2px var(--mt-space-1);
   border-radius: var(--mt-radius-sm);
-  transition: opacity var(--mt-dur-fast) var(--mt-ease);
-}
-
-.nav-brand:hover {
-  opacity: 0.72;
 }
 
 .brand-mascot {
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   object-fit: contain;
   border-radius: 50%;
   background: var(--mt-sage-soft);
-  transition: transform 400ms var(--lyxy-ease-out);
-}
-
-.nav-brand:hover .brand-mascot {
-  transform: rotate(-8deg) scale(1.06);
 }
 
 .brand-text {
   display: flex;
   flex-direction: column;
-  gap: 1px;
-  min-width: 0;
+  gap: 0;
 }
 
 .brand-name {
   font-family: var(--mt-font-display);
   font-size: var(--mt-fs-md);
   font-weight: 600;
-  letter-spacing: 0.02em;
   line-height: 1.2;
 }
 
@@ -267,259 +208,86 @@ function changeTheme(event: Event) {
   line-height: 1.2;
 }
 
-.actions {
+.nav-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: var(--mt-space-1);
 }
 
-/* ── 搜索 ───────────────────────────────── */
-
+/* 搜索 */
 .search-box {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 0 12px;
+  gap: var(--mt-space-2);
+  padding: 0 var(--mt-space-3);
   border: 1px solid var(--mt-border);
-  border-radius: 12px;
+  border-radius: var(--mt-radius-lg);
   background: var(--mt-surface-2);
   color: var(--mt-muted);
   transition: border-color var(--mt-dur-fast) var(--mt-ease);
 }
-
-.search-box:focus-within {
-  border-color: var(--mt-accent);
-}
-
+.search-box:focus-within { border-color: var(--mt-accent); }
 .search-box input {
-  flex: 1;
-  min-width: 0;
-  height: 44px;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--mt-text);
-  font: inherit;
-  font-size: var(--mt-fs-md);
+  flex: 1; min-width: 0; height: 40px; border: 0; outline: 0;
+  background: transparent; color: var(--mt-text); font: inherit;
 }
-
-.search-box input::placeholder {
-  color: var(--mt-faint);
-}
+.search-box input::placeholder { color: var(--mt-faint); }
 
 .clear-btn {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--mt-muted) 16%, transparent);
-  color: var(--mt-muted);
-}
-
-.clear-btn:hover {
-  color: var(--mt-text);
+  display: grid; place-items: center;
+  width: 24px; height: 24px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--mt-fill-neutral); color: var(--mt-muted);
 }
 
 .result-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin: 18px 2px 8px;
+  margin: var(--mt-space-4) 0 var(--mt-space-2);
   color: var(--mt-faint);
   font-family: var(--mt-mono);
-  font-size: 11px;
-  letter-spacing: 0.03em;
+  font-size: var(--mt-fs-xs);
 }
 
-.result-hint {
-  opacity: 0.75;
-}
-
-.result-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
+.result-list { display: flex; flex-direction: column; gap: var(--mt-space-1); }
 
 .result-item {
   display: flex;
   align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 10px 12px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  background: transparent;
-  color: var(--mt-text);
-  text-align: left;
-  transition:
-    background-color var(--mt-dur-fast) var(--mt-ease),
-    border-color var(--mt-dur-fast) var(--mt-ease),
-    transform var(--mt-dur-fast) var(--mt-ease);
+  gap: var(--mt-space-3);
+  width: 100%; padding: var(--mt-space-3);
+  border: 1px solid transparent; border-radius: var(--mt-radius);
+  background: transparent; color: var(--mt-text); text-align: left;
+  transition: border-color var(--mt-dur-fast) var(--mt-ease),
+              background-color var(--mt-dur-fast) var(--mt-ease);
 }
-
-.result-item:hover,
-.result-item:focus-visible {
-  border-color: color-mix(in srgb, var(--mt-accent) 22%, transparent);
-  background: color-mix(in srgb, var(--mt-accent) 9%, var(--mt-surface));
+.result-item:hover, .result-item:focus-visible {
+  border-color: var(--mt-border);
+  background: var(--mt-surface-2);
   outline: 0;
-  transform: translateX(3px);
 }
 
 .result-icon {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--mt-sage-soft);
-  color: var(--mt-sage);
+  display: grid; place-items: center;
+  width: 36px; height: 36px;
+  border-radius: var(--mt-radius);
+  background: var(--mt-accent-soft); color: var(--mt-accent);
 }
 
-.result-copy {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
+.result-copy { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.result-copy strong { font-size: var(--mt-fs-md); font-weight: 600; }
+.result-copy small { color: var(--mt-muted); font-size: var(--mt-fs-xs); }
 
-.result-copy strong {
-  font-size: var(--mt-fs-md);
-  font-weight: 600;
-}
+.result-arrow { color: var(--mt-faint); opacity: 0.5; }
+.result-item:hover .result-arrow { opacity: 1; color: var(--mt-accent); }
 
-.result-copy small {
-  overflow: hidden;
-  color: var(--mt-muted);
-  font-size: var(--mt-fs-xs);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.result-arrow {
-  flex: none;
-  color: var(--mt-faint);
-  opacity: 0.5;
-  transition:
-    opacity var(--mt-dur-fast) var(--mt-ease),
-    transform var(--mt-dur-fast) var(--mt-ease);
-}
-
-.result-item:hover .result-arrow {
-  opacity: 1;
-  transform: translateX(3px);
-  color: var(--mt-accent);
-}
-
-.search-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 26px 10px 20px;
-  text-align: center;
-}
-
-.search-empty img {
-  width: 84px;
-  height: 84px;
-  object-fit: contain;
-  margin-bottom: 10px;
-}
-
-.search-empty p {
-  font-family: var(--mt-font-display);
-  font-size: var(--mt-fs-lg);
-}
-
-.search-empty small {
-  margin-top: 5px;
-  color: var(--mt-muted);
-  font-size: var(--mt-fs-xs);
-}
-
-/* ── 设置 ───────────────────────────────── */
-
-.settings-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.settings-block {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.settings-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--mt-text);
-  font-size: var(--mt-fs-md);
-  font-weight: 600;
-}
-
-.settings-label mao-icon {
-  color: var(--mt-accent);
-}
-
-.settings-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: var(--mt-surface-2);
-}
-
-.settings-note p {
-  color: var(--mt-muted);
-  font-size: var(--mt-fs-xs);
-  line-height: 1.7;
-}
-
-.note-dot {
-  flex: none;
-  width: 7px;
-  height: 7px;
-  margin-top: 6px;
-  border-radius: 50%;
-  background: var(--mt-sage);
-}
+/* 设置 */
+.settings-panel { display: flex; flex-direction: column; gap: var(--mt-space-4); }
+.settings-block { display: flex; flex-direction: column; gap: var(--mt-space-3); }
+.settings-label { display: flex; align-items: center; gap: var(--mt-space-2); font-weight: 600; }
+.settings-label mao-icon { color: var(--mt-accent); }
 
 @media (max-width: 680px) {
-  .brand-sub {
-    display: none;
-  }
-}
-
-@media (max-width: 480px) {
-  .nav-inner {
-    padding: 0 10px;
-  }
-
-  .nav-start {
-    gap: 6px;
-  }
-
-  .brand-name {
-    font-size: var(--mt-fs-sm);
-  }
-
-  .actions {
-    gap: 0;
-  }
-
-  .actions :deep(mao-button) {
-    font-size: var(--mt-fs-xs);
-  }
+  .brand-sub { display: none; }
 }
 </style>

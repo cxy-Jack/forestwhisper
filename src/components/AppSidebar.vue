@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { useRoute, useRouter } from 'vue-router'
 
 const route = useRoute()
@@ -74,8 +74,8 @@ function navigate(to: string) {
   overflow-y: auto;
   overflow-x: hidden;
   transition:
-    width 320ms var(--lyxy-ease-out),
-    transform 260ms var(--lyxy-ease-out),
+    width var(--mt-dur) var(--mt-ease),
+    transform var(--mt-dur) var(--mt-ease),
     background-color var(--mt-dur) var(--mt-ease);
   scrollbar-width: thin;
   scrollbar-color: var(--mt-border) transparent;
@@ -132,7 +132,7 @@ function navigate(to: string) {
   padding-inline: 12px;
   border-radius: var(--mt-radius-lg);
   transition:
-    transform 200ms var(--lyxy-ease-out),
+    transform 200ms var(--mt-ease),
     background-color var(--mt-dur-fast) var(--mt-ease),
     color var(--mt-dur-fast) var(--mt-ease);
 }
@@ -144,7 +144,7 @@ function navigate(to: string) {
   white-space: nowrap;
   transition:
     opacity 180ms var(--mt-ease),
-    max-width 260ms var(--lyxy-ease-out);
+    max-width 260ms var(--mt-ease);
 }
 
 .app-sidebar:not(.is-open) .sidebar-link {

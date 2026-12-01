@@ -1,4 +1,4 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref } from 'vue'
 import mascotMain from '@/assets/mascot/lanzhu-main.png'
 import nightWindow from '@/assets/illustrations/night-window.png'
@@ -58,7 +58,7 @@ onBeforeUnmount(() => {
   color: #f3ede4;
   background: #1b211e;
   cursor: pointer;
-  transition: opacity 600ms var(--lyxy-ease-soft);
+  transition: opacity 600ms var(--mt-ease);
 }
 
 .splash.leaving {
@@ -71,7 +71,7 @@ onBeforeUnmount(() => {
   background-position: center;
   background-size: cover;
   opacity: 0;
-  animation: splash-scene-in 1.4s var(--lyxy-ease-out) 100ms both;
+  animation: splash-scene-in 1.4s var(--mt-ease) 100ms both;
 }
 
 .splash-shade {
@@ -97,12 +97,12 @@ onBeforeUnmount(() => {
   height: clamp(150px, 22vw, 210px);
   object-fit: contain;
   opacity: 0;
-  animation: splash-mascot-in 720ms var(--lyxy-ease-out) 120ms both;
+  animation: splash-mascot-in 720ms var(--mt-ease) 120ms both;
 }
 
 .splash-brand {
   opacity: 0;
-  animation: splash-rise 700ms var(--lyxy-ease-out) 520ms both;
+  animation: splash-rise 700ms var(--mt-ease) 520ms both;
 }
 
 .splash-eyebrow {
@@ -138,7 +138,7 @@ onBeforeUnmount(() => {
   border-radius: var(--mt-radius-pill);
   background: rgb(255 255 255 / 0.14);
   opacity: 0;
-  animation: splash-fade-in 400ms var(--lyxy-ease-out) 900ms both;
+  animation: splash-fade-in 400ms var(--mt-ease) 900ms both;
 }
 
 .splash-bar span {
@@ -147,7 +147,7 @@ onBeforeUnmount(() => {
   height: 100%;
   border-radius: inherit;
   background: #dc9a92;
-  animation: splash-progress 1.9s var(--lyxy-ease-soft) 940ms both;
+  animation: splash-progress 1.9s var(--mt-ease) 940ms both;
 }
 
 .splash-tip {
@@ -157,7 +157,7 @@ onBeforeUnmount(() => {
   font-size: 10px;
   letter-spacing: 0.14em;
   opacity: 0;
-  animation: splash-fade-in 400ms var(--lyxy-ease-out) 1s both;
+  animation: splash-fade-in 400ms var(--mt-ease) 1s both;
 }
 
 .splash-skip {
@@ -174,7 +174,7 @@ onBeforeUnmount(() => {
   font-size: var(--mt-fs-xs);
   opacity: 0;
   backdrop-filter: blur(6px);
-  animation: splash-fade-in 400ms var(--lyxy-ease-out) 1.2s both;
+  animation: splash-fade-in 400ms var(--mt-ease) 1.2s both;
   transition: background-color var(--mt-dur-fast) var(--mt-ease);
 }
 
