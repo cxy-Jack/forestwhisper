@@ -18,21 +18,34 @@ export interface ScaleResultBand {
   title: string
   summary: string
   suggestion: string
+  watch: string // 什么情况下该找专业帮助
+}
+
+export interface ScaleDimension {
+  key: string
+  name: string
+  items: number[] // 该维度包含的题号（从 1 开始）
 }
 
 export interface Scale {
   id: string
   name: string
   shortName: string
-  category: '情绪' | '压力' | '睡眠' | '人际'
+  category: '情绪' | '压力' | '睡眠' | '人际' | '自我'
   description: string
   evidence: string // 信效度说明
+  timeframe: string // 题目回顾的时间范围
+  prompt: string // 答题引导语
   duration: string
   questions: ScaleQuestion[]
   options: ScaleOption[]
   bands: ScaleResultBand[]
   maxScore: number
   theme: 'amber' | 'moss' | 'mist'
+  direction: 'risk' | 'resource' // 分数越高越需要关注 / 分数越高越有资源
+  reverseItems?: number[] // 反向计分题号（从 1 开始）
+  dimensions: ScaleDimension[] // 结果页按方面拆分
+  scaleNote: string // 计分方式与分档依据
 }
 
 // ---------- 文章 ----------
@@ -51,25 +64,16 @@ export interface Article {
 }
 
 // ---------- 心愿 ----------
-// 分类不是「情绪标签」，而是「表达类型」：允许开心、日常、秘密、想法也留在这里
-export type WishMood = '开心' | '日常' | '秘密' | '想法' | '情绪' | '共鸣'
-
 export interface Wish {
-  id: string
+  id: number
   content: string
-  mood: WishMood
-  hugs: number
-  reposts?: number
-  views?: number
-  replies: WishReply[]
-  createdAt: string
-  hugged?: boolean
-}
-
-export interface WishReply {
-  id: string
-  content: string
-  createdAt: string
+  author: string
+  authorId: number
+  likes: number
+  liked: boolean
+  createdAt: number
+  timeLabel: string
+  mine?: boolean
 }
 
 // ---------- 聊天 ----------
@@ -89,4 +93,5 @@ export interface AssessRecord {
   level: ScaleLevel
   levelTitle: string
   date: string
+  answers?: number[]
 }

@@ -20,7 +20,7 @@ const groups = [
       { to: '/assess', label: '测评', icon: 'clipboard-check' },
       { to: '/articles', label: '阅读', icon: 'bookmark' },
       { to: '/chat', label: '聊聊', icon: 'message-square' },
-      { to: '/breathe', label: '呼吸', icon: 'wind' }
+      { to: '/breathe', label: '呼吸', icon: 'leaf' }
     ]
   },
   {
@@ -70,11 +70,13 @@ function navigate(to: string) {
   z-index: 15;
   width: 72px;
   padding: 18px 12px 24px;
-  background: var(--mt-bg);
+  background: color-mix(in srgb, var(--mt-bg) 46%, transparent);
   overflow-y: auto;
+  overflow-x: hidden;
   transition:
-    width var(--mt-dur) var(--mt-ease),
-    transform var(--mt-dur) var(--mt-ease);
+    width 320ms var(--lyxy-ease-out),
+    transform 260ms var(--lyxy-ease-out),
+    background-color var(--mt-dur) var(--mt-ease);
   scrollbar-width: thin;
   scrollbar-color: var(--mt-border) transparent;
 }
@@ -82,11 +84,15 @@ function navigate(to: string) {
 .app-sidebar.is-open {
   width: var(--app-sidebar-width);
   transform: translateX(0);
+  background: transparent;
 }
 
-.app-sidebar:not(.is-open) .group-label,
-.app-sidebar:not(.is-open) .full-label {
+.app-sidebar:not(.is-open) .group-label {
   display: none;
+}
+
+.app-sidebar.is-open .group-label {
+  animation: lyxy-fade 240ms var(--mt-ease) both;
 }
 
 .app-sidebar::-webkit-scrollbar {
@@ -125,23 +131,49 @@ function navigate(to: string) {
   gap: 12px;
   padding-inline: 12px;
   border-radius: var(--mt-radius-lg);
+  transition:
+    transform 200ms var(--lyxy-ease-out),
+    background-color var(--mt-dur-fast) var(--mt-ease),
+    color var(--mt-dur-fast) var(--mt-ease);
+}
+
+.full-label {
+  overflow: hidden;
+  max-width: 140px;
+  opacity: 1;
+  white-space: nowrap;
+  transition:
+    opacity 180ms var(--mt-ease),
+    max-width 260ms var(--lyxy-ease-out);
 }
 
 .app-sidebar:not(.is-open) .sidebar-link {
   width: 48px;
   justify-content: center;
+  gap: 0;
   padding-inline: 0;
+}
+
+.app-sidebar:not(.is-open) .full-label {
+  max-width: 0;
+  opacity: 0;
+}
+
+.app-sidebar.is-open .sidebar-link:hover {
+  transform: translateX(2px);
 }
 
 @media (max-width: 900px) {
   .app-sidebar {
     width: var(--app-sidebar-width);
     transform: translateX(-100%);
+    background: var(--mt-bg);
     box-shadow: var(--mt-shadow-overlay);
   }
 
   .app-sidebar.is-open {
     transform: translateX(0);
+    background: var(--mt-bg);
   }
 
   .app-sidebar:not(.is-open) .group-label {
@@ -149,12 +181,14 @@ function navigate(to: string) {
   }
 
   .app-sidebar:not(.is-open) .full-label {
-    display: inline;
+    max-width: 140px;
+    opacity: 1;
   }
 
   .app-sidebar:not(.is-open) .sidebar-link {
     width: auto;
     justify-content: flex-start;
+    gap: 12px;
     padding-inline: 12px;
   }
 }

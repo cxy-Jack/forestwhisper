@@ -1,9 +1,21 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import { scales } from '@/data/scales'
 import { useAssessStore } from '@/stores/assess'
 
 const store = useAssessStore()
+
+const categoryOrder = ['情绪', '压力', '睡眠', '人际', '自我']
+const sortedScales = computed(() =>
+  [...scales].sort(
+    (a, b) => categoryOrder.indexOf(a.category) - categoryOrder.indexOf(b.category)
+  )
+)
+
+const totalQuestions = computed(() =>
+  scales.reduce((sum, scale) => sum + scale.questions.length, 0)
+)
 </script>
 
 <template>
@@ -12,13 +24,13 @@ const store = useAssessStore()
       <p class="eyebrow">SELF / 02</p>
       <h1 class="page-title">心理测评</h1>
       <p class="page-sub">
-        量表来自公开发表的心理学研究，信效度可查。它不能代替诊断，只是照照镜子。
+        {{ scales.length }} 份公开发表的量表，共 {{ totalQuestions }} 道题。它们帮你把“说不上来的难受”拆成看得见的部分，但不能代替诊断。
       </p>
     </header>
 
     <div class="scale-list stack">
       <RouterLink
-        v-for="(scale, index) in scales"
+        v-for="(scale, index) in sortedScales"
         :key="scale.id"
         :to="`/assess/${scale.id}`"
         :aria-label="`${scale.name}，${scale.duration}`"
@@ -37,7 +49,8 @@ const store = useAssessStore()
             </div>
 
             <div class="scale-side">
-              <span>{{ scale.duration }} · {{ scale.questions.length }} 题</span>
+              <span>{{ scale.category }} · {{ scale.questions.length }} 题</span>
+              <span>{{ scale.duration }}</span>
               <span v-if="store.latestByScale.get(scale.id)" class="latest">
                 上次 · {{ store.latestByScale.get(scale.id)!.levelTitle }}
               </span>
@@ -49,7 +62,7 @@ const store = useAssessStore()
     </div>
 
     <mao-notice tone="blue" title="结果只保存在本机">
-      你可以随时重测，看看自己的变化。
+      你可以随时重测，看看自己的变化；也可以把结果带去和咨询师讨论。
     </mao-notice>
   </div>
 </template>

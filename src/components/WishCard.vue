@@ -1,51 +1,82 @@
 <script setup lang="ts">
+import { computed, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import type { Wish } from '@/data/types'
 import { useWishesStore } from '@/stores/wishes'
+import { useAuth } from '@/composables/useAuth'
 
-defineProps<{ wish: Wish; compact?: boolean }>()
+const props = withDefaults(
+  defineProps<{ wish: Wish; compact?: boolean; featured?: boolean }>(),
+  { compact: false, featured: false }
+)
+
 const store = useWishesStore()
+const router = useRouter()
+const route = useRoute()
+const { user, ready, ensureAuth } = useAuth()
+
+const bumping = ref(false)
+const busy = ref(false)
+
+const avatar = computed(() => (props.wish.author || '匿').slice(0, 1))
+const tone = computed<'accent' | 'sage' | 'blue'>(() => {
+  const sum = [...(props.wish.author || '匿名')].reduce((total, char) => total + char.charCodeAt(0), 0)
+  return (['sage', 'blue', 'accent'] as const)[sum % 3]
+})
+
+async function like() {
+  if (busy.value) return
+  if (!ready.value) await ensureAuth()
+  if (!user.value) {
+    router.push({ path: '/login', query: { next: route.fullPath } })
+    return
+  }
+
+  busy.value = true
+  try {
+    await store.toggleHug(props.wish.id)
+    bumping.value = true
+    window.setTimeout(() => (bumping.value = false), 420)
+  } catch {
+    router.push({ path: '/login', query: { next: route.fullPath } })
+  } finally {
+    busy.value = false
+  }
+}
 </script>
 
 <template>
-  <mao-card transparent padding="md" class="post-card">
+  <mao-card
+    :transparent="!featured"
+    padding="md"
+    class="post-card"
+    :class="{ 'is-featured': featured }"
+  >
     <div class="mt-card-body">
       <article class="post">
-        <mao-avatar :label="wish.mood.slice(0, 1)" tone="accent" size="md"></mao-avatar>
+        <mao-avatar :label="avatar" :tone="tone" size="md"></mao-avatar>
 
         <div class="post-main">
           <header class="post-head">
-            <strong>匿名心愿</strong>
+            <strong>{{ wish.author || '匿名' }}</strong>
+            <time class="post-time">{{ wish.timeLabel }}</time>
           </header>
 
           <p class="post-body" :class="{ compact }">{{ wish.content }}</p>
 
           <footer class="post-actions">
-            <span class="action" title="评论">
-              <mao-icon name="message-circle" size="19"></mao-icon>
-              {{ wish.replies.length }}
-            </span>
-
             <mao-button
               variant="light"
               size="sm"
               class="action like-action"
-              :aria-pressed="wish.hugged"
-              :aria-label="`喜欢这条心愿，当前 ${wish.hugs} 个`"
-              @click="store.toggleHug(wish.id)"
+              :aria-pressed="wish.liked"
+              :aria-label="`抱一下这条心愿，当前 ${wish.likes} 个`"
+              :disabled="busy ? '' : undefined"
+              @click="like"
             >
-              <mao-icon name="heart" size="19"></mao-icon>
-              {{ wish.hugs }}
+              <mao-icon name="heart" size="19" :class="{ 'is-bumping': bumping }"></mao-icon>
+              {{ wish.likes }}
             </mao-button>
-
-            <span class="action" title="转发">
-              <mao-icon name="repeat-2" size="19"></mao-icon>
-              {{ wish.reposts ?? 0 }}
-            </span>
-
-            <span class="action" title="浏览量">
-              <mao-icon name="chart-no-axes-column" size="19"></mao-icon>
-              {{ wish.views ?? 0 }}
-            </span>
           </footer>
         </div>
       </article>
@@ -55,7 +86,17 @@ const store = useWishesStore()
 
 <style scoped>
 .post-card {
-  border-radius: 0;
+  border-radius: var(--mt-radius-xl);
+}
+
+.post-card.is-featured {
+  border: 1px solid color-mix(in srgb, var(--mt-accent) 13%, var(--mt-border));
+  background:
+    linear-gradient(
+      168deg,
+      color-mix(in srgb, var(--mt-accent) 8%, var(--mt-surface)) 0%,
+      var(--mt-surface) 62%
+    );
 }
 
 .post {
@@ -70,7 +111,7 @@ const store = useWishesStore()
 
 .post-head {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   flex-wrap: wrap;
   gap: 4px 8px;
 }
@@ -80,12 +121,23 @@ const store = useWishesStore()
   font-weight: 600;
 }
 
+.post-time {
+  margin-left: auto;
+  color: var(--mt-faint);
+  font-family: var(--mt-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
 .post-body {
-  margin-top: 5px;
+  margin-top: 6px;
   font-family: var(--mt-font-cn);
   font-size: var(--mt-fs-lg);
   font-weight: 400;
-  line-height: 1.75;
+  line-height: 1.78;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .post-body.compact {
@@ -139,4 +191,7 @@ const store = useWishesStore()
   background: color-mix(in srgb, var(--mt-color-danger) 14%, transparent);
 }
 
+.is-bumping {
+  animation: lyxy-pop 420ms var(--lyxy-ease-out);
+}
 </style>

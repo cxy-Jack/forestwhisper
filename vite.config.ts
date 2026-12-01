@@ -18,6 +18,13 @@ export default defineConfig({
     }
   },
   server: {
-    port: 8080
+    port: 8080,
+    proxy: {
+      '/api': {
+        target: 'https://api.banana404.top',
+        changeOrigin: true,
+        secure: true
+      }
+    }
   }
 })

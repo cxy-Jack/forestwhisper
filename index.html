@@ -3,8 +3,46 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="林影心语 —— 情绪永不孤独" />
-    <title>林影心语 · 守护你的情绪</title>
+    <meta name="description" content="林影心语 —— 一个记录心情的地方" />
+    <title>林影心语 · 记录心情</title>
+    <style>
+      /* 首屏启动画面：JS 加载期间避免白屏，挂载后移除 */
+      #boot-screen {
+        position: fixed;
+        inset: 0;
+        z-index: 999;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 18px;
+        background: #1b211e;
+        color: #eee9df;
+        font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      }
+      #boot-screen .boot-dot {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: linear-gradient(140deg, #e0a9a0, #a4b09b);
+        box-shadow: 0 0 32px rgb(224 169 160 / 0.45);
+        animation: boot-breathe 1.6s ease-in-out infinite;
+      }
+      #boot-screen .boot-name {
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: 0.24em;
+        text-indent: 0.24em;
+      }
+      #boot-screen .boot-tip {
+        color: rgb(238 233 223 / 0.5);
+        font-size: 11px;
+        letter-spacing: 0.14em;
+      }
+      @keyframes boot-breathe {
+        0%, 100% { transform: scale(0.86); opacity: 0.55; }
+        50% { transform: scale(1); opacity: 1; }
+      }
+    </style>
     <script>
       (function () {
         var theme = 'dark'
@@ -19,6 +57,11 @@
     </script>
   </head>
   <body>
+    <div id="boot-screen" aria-hidden="true">
+      <span class="boot-dot"></span>
+      <span class="boot-name">林影心语</span>
+      <span class="boot-tip">夜里也开着</span>
+    </div>
     <div id="app"></div>
     <script type="module" src="/src/main.ts"></script>
   </body>

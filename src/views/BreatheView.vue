@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
+import moonlitLake from '@/assets/illustrations/moonlit-lake.png'
 
 type Phase = 'idle' | 'inhale' | 'hold' | 'exhale' | 'done'
 
@@ -72,7 +73,8 @@ const running = computed(() => ['inhale', 'hold', 'exhale'].includes(phase.value
 
 <template>
   <div class="page narrow breathe-page">
-    <mao-card padding="lg">
+    <div class="breathe-scene" :style="{ backgroundImage: `url(${moonlitLake})` }" aria-hidden="true"></div>
+    <mao-card padding="lg" class="breathe-card">
       <div class="mt-card-body">
         <header class="breathe-head">
           <p class="eyebrow">BREATHE / 04</p>
@@ -124,7 +126,39 @@ const running = computed(() => ['inhale', 'hold', 'exhale'].includes(phase.value
 
 <style scoped>
 .breathe-page {
+  position: relative;
   max-width: 720px;
+}
+
+.breathe-scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-position: center;
+  background-size: cover;
+  opacity: 0.14;
+  -webkit-mask-image: radial-gradient(120% 90% at 50% 40%, #000 20%, transparent 78%);
+  mask-image: radial-gradient(120% 90% at 50% 40%, #000 20%, transparent 78%);
+  pointer-events: none;
+}
+
+.breathe-card {
+  position: relative;
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--mt-blue) 22%, transparent);
+}
+
+.breathe-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(
+    100% 60% at 50% 0%,
+    color-mix(in srgb, var(--mt-blue) 10%, transparent) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
 }
 
 .breathe-head {

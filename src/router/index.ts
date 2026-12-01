@@ -63,6 +63,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '我的足迹' }
   },
   {
+    path: '/login',
+    name: 'login',
+    component: () => import('@/views/LoginView.vue'),
+    meta: { title: '登录' }
+  },
+  {
     path: '/:pathMatch(.*)*',
     redirect: '/'
   }

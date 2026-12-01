@@ -53,7 +53,8 @@ function finish() {
     maxScore: scale.value.maxScore,
     level: band.level,
     levelTitle: band.title,
-    date: new Date().toISOString().slice(0, 10)
+    date: new Date().toISOString().slice(0, 10),
+    answers: [...answers.value]
   })
 
   router.replace({
@@ -76,13 +77,13 @@ function finish() {
       <div class="mt-card-body">
         <div class="quiz-head">
           <div>
-            <p class="eyebrow">{{ scale.shortName }}</p>
+            <p class="eyebrow">{{ scale.shortName }} · {{ scale.timeframe }}</p>
             <h1>{{ scale.name }}</h1>
           </div>
           <mao-badge>{{ current + 1 }} / {{ scale.questions.length }}</mao-badge>
         </div>
 
-        <p class="guide">回想一下：过去的这段时间里，这种情况出现的频率是？</p>
+        <p class="guide">{{ scale.prompt }}</p>
         <h2 class="question">{{ scale.questions[current].text }}</h2>
 
         <div class="options">
@@ -138,8 +139,8 @@ function finish() {
 }
 
 .question {
-  min-height: 4.8em;
-  margin-bottom: 24px;
+  min-height: 3.4em;
+  margin-bottom: 20px;
   font-family: var(--mt-font-cn);
   font-size: clamp(22px, 4vw, 30px);
   line-height: 1.6;
@@ -149,6 +150,17 @@ function finish() {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.options :deep(.mt-btn:not(.mt-btn-primary)) {
+  justify-content: flex-start;
+  padding-inline: 16px;
+  background: var(--mt-surface-2);
+  text-align: left;
+}
+
+.options :deep(.mt-btn:not(.mt-btn-primary):hover:not(:disabled)) {
+  background: var(--mt-surface);
 }
 
 .quiz-foot {

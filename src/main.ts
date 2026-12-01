@@ -15,3 +15,6 @@ app.use(createPinia())
 app.use(router)
 
 app.mount('#app')
+
+// Vue 已接管渲染，移除纯 CSS 首屏启动画面（此时 Vue 开屏动画会接续展示）
+document.getElementById('boot-screen')?.remove()
