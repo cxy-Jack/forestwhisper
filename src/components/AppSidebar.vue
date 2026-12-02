@@ -1,12 +1,15 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { useAuth } from '@/composables/useAuth'
 
 const route = useRoute()
 const router = useRouter()
+const { user } = useAuth()
 const emit = defineEmits<{ close: [] }>()
 defineProps<{ open?: boolean }>()
 
-const groups = [
+const groups = computed(() => [
   {
     label: '',
     links: [
@@ -25,9 +28,15 @@ const groups = [
   },
   {
     label: '我的',
-    links: [{ to: '/profile', label: '我的足迹', icon: 'clock' }]
+    links: [
+      {
+        to: user.value ? `/user/${user.value.uid}` : '/profile',
+        label: '我的主页',
+        icon: 'user'
+      }
+    ]
   }
-]
+])
 
 function isActive(path: string) {
   return path === '/' ? route.path === '/' : route.path.startsWith(path)
@@ -56,7 +65,9 @@ function navigate(to: string) {
         class="sidebar-link"
         @click="navigate(link.to)"
       >
-        <mao-icon :name="link.icon" size="18"></mao-icon>
+        <span class="sidebar-icon">
+          <mao-icon :name="link.icon" size="17"></mao-icon>
+        </span>
         <span class="full-label">{{ link.label }}</span>
       </mao-button>
     </div>
@@ -70,7 +81,8 @@ function navigate(to: string) {
   z-index: 15;
   width: 72px;
   padding: 18px 12px 24px;
-  background: color-mix(in srgb, var(--mt-bg) 46%, transparent);
+  border-right: 1px solid color-mix(in srgb, var(--mt-border) 76%, transparent);
+  background: var(--mt-surface);
   overflow-y: auto;
   overflow-x: hidden;
   transition:
@@ -84,7 +96,7 @@ function navigate(to: string) {
 .app-sidebar.is-open {
   width: var(--app-sidebar-width);
   transform: translateX(0);
-  background: transparent;
+  background: var(--mt-surface);
 }
 
 .app-sidebar:not(.is-open) .group-label {
@@ -130,11 +142,24 @@ function navigate(to: string) {
   min-height: 38px;
   gap: 12px;
   padding-inline: 12px;
-  border-radius: var(--mt-radius-lg);
+  border-radius: 8px;
   transition:
-    transform 200ms var(--lyxy-ease-out),
     background-color var(--mt-dur-fast) var(--mt-ease),
     color var(--mt-dur-fast) var(--mt-ease);
+}
+
+.sidebar-icon {
+  display: inline-flex;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  color: var(--mt-muted);
+  transition: color var(--mt-dur-fast) var(--mt-ease);
+}
+
+.sidebar-link[aria-current="page"] .sidebar-icon {
+  color: var(--mt-color-primary);
 }
 
 .full-label {
@@ -160,7 +185,7 @@ function navigate(to: string) {
 }
 
 .app-sidebar.is-open .sidebar-link:hover {
-  transform: translateX(2px);
+  background: var(--mt-surface-2);
 }
 
 @media (max-width: 900px) {

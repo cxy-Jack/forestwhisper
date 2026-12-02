@@ -10,7 +10,7 @@ import mascotMain from '@/assets/mascot/lanzhu-main.png'
 
 const router = useRouter()
 const { theme, setTheme } = useTheme()
-const { user } = useAuth()
+const { user, logout } = useAuth()
 const searchOpen = ref(false)
 const settingsOpen = ref(false)
 const query = ref('')
@@ -18,20 +18,23 @@ const searchInput = ref<HTMLInputElement | null>(null)
 const emit = defineEmits<{ toggleSidebar: [] }>()
 
 type Destination = { to: string; label: string; icon: string; desc: string }
-const destinations: Destination[] = [
+
+const profilePath = computed(() => (user.value ? `/user/${user.value.uid}` : '/profile'))
+
+const destinations = computed<Destination[]>(() => [
   { to: '/', label: '首页', icon: 'house', desc: '回到首页' },
   { to: '/wishes', label: '心愿墙', icon: 'heart', desc: '写下想说的话' },
   { to: '/assess', label: '心理测评', icon: 'clipboard-check', desc: '了解自己的状态' },
   { to: '/articles', label: '阅读与书籍', icon: 'bookmark', desc: '有出处的心理学文章' },
   { to: '/chat', label: '陪你聊聊', icon: 'message-square', desc: '找人说说' },
   { to: '/breathe', label: '呼吸与冥想', icon: 'leaf', desc: '跟着做几轮呼吸' },
-  { to: '/profile', label: '我的足迹', icon: 'clock', desc: '看自己的记录' }
-]
+  { to: profilePath.value, label: '我的主页', icon: 'user', desc: '看自己的动态与收藏' }
+])
 
 const results = computed(() => {
   const keyword = query.value.trim().toLowerCase()
-  if (!keyword) return destinations
-  return destinations.filter(
+  if (!keyword) return destinations.value
+  return destinations.value.filter(
     (item) =>
       item.label.toLowerCase().includes(keyword) || item.desc.toLowerCase().includes(keyword)
   )
@@ -69,6 +72,12 @@ function primaryAction() {
 function changeTheme(event: Event) {
   setTheme(eventValue(event) as Theme)
 }
+
+async function doLogout() {
+  settingsOpen.value = false
+  await logout()
+  router.push('/')
+}
 </script>
 
 <template>
@@ -89,7 +98,6 @@ function changeTheme(event: Event) {
           <img class="brand-mascot" :src="mascotMain" alt="" />
           <span class="brand-text">
             <span class="brand-name">林影心语</span>
-            <span class="brand-sub">夜里也开着</span>
           </span>
         </RouterLink>
       </div>
@@ -109,7 +117,13 @@ function changeTheme(event: Event) {
           <mao-icon name="settings-2" size="18"></mao-icon>
         </mao-button>
 
-        <mao-button v-if="user" color="primary" size="sm" @click="router.push('/profile')">
+        <mao-button
+          v-if="user"
+          variant="light"
+          color="neutral"
+          size="sm"
+          @click="router.push(profilePath)"
+        >
           <mao-icon name="user" size="16"></mao-icon>
           {{ user.name }}
         </mao-button>
@@ -185,6 +199,10 @@ function changeTheme(event: Event) {
           <span class="note-dot" aria-hidden="true"></span>
           <p>主题偏好会保存在当前浏览器里，下次打开还是你选的样子。</p>
         </div>
+
+        <mao-button v-if="user" variant="bordered" block @click="doLogout">
+          退出登录
+        </mao-button>
       </div>
     </AppModal>
   </header>
@@ -196,8 +214,7 @@ function changeTheme(event: Event) {
   inset: 0 0 auto 0;
   z-index: 20;
   height: var(--app-topbar-height);
-  background: color-mix(in srgb, var(--mt-bg) 94%, transparent);
-  border-bottom: 1px solid color-mix(in srgb, var(--mt-border) 55%, transparent);
+  background: var(--mt-bg);
   animation: lyxy-fade 420ms var(--lyxy-ease-out) both;
 }
 
@@ -233,11 +250,10 @@ function changeTheme(event: Event) {
 
 .brand-mascot {
   flex: none;
-  width: 32px;
-  height: 32px;
+  width: 24px;
+  height: 24px;
   object-fit: contain;
   border-radius: 50%;
-  background: var(--mt-sage-soft);
   transition: transform 400ms var(--lyxy-ease-out);
 }
 
@@ -254,16 +270,9 @@ function changeTheme(event: Event) {
 
 .brand-name {
   font-family: var(--mt-font-display);
-  font-size: var(--mt-fs-md);
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  line-height: 1.2;
-}
-
-.brand-sub {
-  color: var(--mt-faint);
-  font-size: 10px;
-  letter-spacing: 0.14em;
+  font-size: var(--mt-fs-sm);
+  font-weight: 500;
+  letter-spacing: 0;
   line-height: 1.2;
 }
 
@@ -493,12 +502,6 @@ function changeTheme(event: Event) {
   margin-top: 6px;
   border-radius: 50%;
   background: var(--mt-sage);
-}
-
-@media (max-width: 680px) {
-  .brand-sub {
-    display: none;
-  }
 }
 
 @media (max-width: 480px) {

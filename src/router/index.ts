@@ -57,10 +57,16 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '呼吸与冥想' }
   },
   {
+    path: '/user/:uid',
+    name: 'user-profile',
+    component: () => import('@/views/ProfileView.vue'),
+    meta: { title: '个人主页' }
+  },
+  {
     path: '/profile',
     name: 'profile',
     component: () => import('@/views/ProfileView.vue'),
-    meta: { title: '我的足迹' }
+    meta: { title: '我的主页' }
   },
   {
     path: '/login',

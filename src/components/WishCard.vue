@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import type { Wish } from '@/data/types'
 import { useWishesStore } from '@/stores/wishes'
 import { useAuth } from '@/composables/useAuth'
@@ -58,7 +58,14 @@ async function like() {
 
         <div class="post-main">
           <header class="post-head">
-            <strong>{{ wish.author || '匿名' }}</strong>
+            <RouterLink
+              v-if="wish.authorId"
+              :to="`/user/${wish.authorId}`"
+              class="post-author"
+            >
+              {{ wish.author || '匿名' }}
+            </RouterLink>
+            <strong v-else>{{ wish.author || '匿名' }}</strong>
             <time class="post-time">{{ wish.timeLabel }}</time>
           </header>
 
@@ -116,9 +123,18 @@ async function like() {
   gap: 4px 8px;
 }
 
+.post-author,
 .post-head strong {
+  color: var(--mt-text);
   font-size: var(--mt-fs-md);
   font-weight: 600;
+  transition: color var(--mt-dur-fast) var(--mt-ease);
+}
+
+.post-author:hover {
+  color: var(--mt-color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .post-time {
