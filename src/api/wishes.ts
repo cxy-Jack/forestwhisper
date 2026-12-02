@@ -22,19 +22,7 @@ interface LikeResult {
 }
 
 import { api } from './client'
-
-interface FeedItem {
-  kind: 'content' | 'wish'
-  id: number
-  excerpt: string
-  created: number
-  author: { uid: number; name: string }
-  stats: { likes: number }
-}
-
-interface FeedResult {
-  items: FeedItem[]
-}
+import { fetchFeed } from './feed'
 
 export type { ApiWish }
 
@@ -44,7 +32,7 @@ export function fetchWishes(page: number, limit = 20) {
 
 /** /wish 偶发超时时，用信息流里的心愿兜底，避免整页卡在加载中 */
 export async function fetchLatestWishes() {
-  const result = await api<FeedResult>('/feed?mode=latest&limit=30', { timeoutMs: 12_000 })
+  const result = await fetchFeed('latest', 30)
   return result.items
     .filter((item) => item.kind === 'wish')
     .map((item) => ({

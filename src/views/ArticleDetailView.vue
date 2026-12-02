@@ -34,7 +34,7 @@ const nextRead = computed(() => {
     </mao-button>
 
     <header class="article-head">
-      <mao-badge :tone="article.kind === 'book' ? 'sage' : 'blue'">
+      <mao-badge :tone="article.kind === 'book' ? 'success' : 'info'">
         {{ article.kind === 'book' ? '一本书' : '一篇文章' }}
       </mao-badge>
       <h1>{{ article.title }}</h1>
@@ -59,7 +59,7 @@ const nextRead = computed(() => {
       <p v-for="(paragraph, index) in article.content" :key="index">{{ paragraph }}</p>
     </article>
 
-    <mao-notice tone="blue" title="文献依据">{{ article.evidence }}</mao-notice>
+    <mao-notice tone="info" title="文献依据">{{ article.evidence }}</mao-notice>
 
     <mao-card v-if="nextRead" padding="md">
       <div class="mt-card-body">
@@ -99,7 +99,7 @@ const nextRead = computed(() => {
 }
 
 .author {
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-family: var(--mt-mono);
   font-size: var(--mt-fs-sm);
 }
@@ -108,7 +108,7 @@ const nextRead = computed(() => {
   padding: 14px 16px;
   border-radius: var(--mt-radius-lg);
   background: var(--mt-surface-2);
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-lg);
   line-height: var(--mt-lh);
 }
@@ -134,7 +134,7 @@ const nextRead = computed(() => {
 .next-title {
   display: inline-block;
   margin-top: 8px;
-  color: var(--mt-accent);
+  color: var(--mt-primary);
   font-family: var(--mt-font-display);
   font-size: var(--mt-fs-xl);
 }
@@ -145,7 +145,7 @@ const nextRead = computed(() => {
 }
 
 .inline-link {
-  color: var(--mt-accent);
+  color: var(--mt-primary);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

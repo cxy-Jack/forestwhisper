@@ -14,7 +14,7 @@ import mascotMain from '@/assets/mascot/lanzhu-main.png'
 import mascotSleepy from '@/assets/mascot/lanzhu-sleepy.png'
 
 type Tab = 'activity' | 'collections'
-type Tone = 'sage' | 'blue' | 'accent' | 'danger'
+type Tone = 'primary' | 'info' | 'success' | 'warning' | 'danger'
 
 interface ProfileActivity {
   key: string
@@ -89,8 +89,8 @@ const displayName = computed(() => {
 
 const displayInitial = computed(() => (displayName.value || '林').trim().slice(0, 1).toUpperCase())
 
-const avatarTone = computed<'sage' | 'blue' | 'accent'>(() => {
-  const tones = ['sage', 'blue', 'accent'] as const
+const avatarTone = computed<'primary' | 'info' | 'success'>(() => {
+  const tones = ['primary', 'info', 'success'] as const
   return tones[Math.abs(Number(displayUid.value) || 0) % tones.length]
 })
 
@@ -111,9 +111,9 @@ const favoriteDescription = computed(() =>
 )
 
 const levelTone: Record<ScaleLevel, Tone> = {
-  minimal: 'sage',
-  mild: 'blue',
-  moderate: 'accent',
+  minimal: 'success',
+  mild: 'info',
+  moderate: 'warning',
   severe: 'danger'
 }
 
@@ -127,7 +127,7 @@ const activities = computed<ProfileActivity[]>(() => {
         excerpt: item.excerpt,
         created: item.created,
         badge: '心愿',
-        tone: 'sage',
+        tone: 'success',
         likes: item.stats.likes,
         views: item.stats.views,
         comments: item.stats.comments
@@ -142,7 +142,7 @@ const activities = computed<ProfileActivity[]>(() => {
       excerpt: item.excerpt,
       created: item.created,
       badge: isArticle ? '文章' : '帖子',
-      tone: isArticle ? 'blue' : 'accent',
+      tone: isArticle ? 'info' : 'primary',
       likes: item.stats.likes,
       views: item.stats.views,
       comments: item.stats.comments
@@ -165,7 +165,7 @@ const activities = computed<ProfileActivity[]>(() => {
       excerpt: wish ? wish.content : '这条心愿已经不在墙上了。',
       created: target.created,
       badge: '赞了',
-      tone: 'accent',
+      tone: 'primary',
       likes: wish?.likes
     })
   }
@@ -414,7 +414,7 @@ watch(
           <div class="hero-identity">
             <div class="hero-name-row">
               <h1>{{ displayName }}</h1>
-              <mao-badge v-if="isSelf" tone="accent">我的主页</mao-badge>
+              <mao-badge v-if="isSelf" tone="primary">我的主页</mao-badge>
             </div>
             <p class="hero-meta">
               <span class="mono">UID {{ displayUid }}</span>
@@ -546,7 +546,7 @@ watch(
                 :to="`/articles/${article.id}`"
                 class="bookmark-row"
               >
-                <mao-badge :tone="article.kind === 'book' ? 'sage' : 'blue'">
+                <mao-badge :tone="article.kind === 'book' ? 'success' : 'info'">
                   {{ article.kind === 'book' ? '书' : '文' }}
                 </mao-badge>
                 <span class="bookmark-copy">
@@ -571,7 +571,7 @@ watch(
             </div>
           </section>
 
-          <mao-notice tone="blue" title="书签留在这台设备上">
+          <mao-notice tone="info" title="书签留在这台设备上">
             收进书签的文字不会离开这台设备。
           </mao-notice>
         </template>
@@ -615,7 +615,7 @@ body:has(.profile-page) #app::before {
 }
 
 .inline-link {
-  color: var(--mt-color-primary);
+  color: var(--mt-primary-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -628,7 +628,7 @@ body:has(.profile-page) #app::before {
   justify-content: center;
   gap: 10px;
   min-height: 320px;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-sm);
 }
 
@@ -636,7 +636,7 @@ body:has(.profile-page) #app::before {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--mt-accent);
+  background: var(--mt-primary);
   animation: lyxy-pulse 1.6s var(--lyxy-ease-soft) infinite;
 }
 
@@ -646,7 +646,7 @@ body:has(.profile-page) #app::before {
   padding: 44px 28px;
   border: 1px solid var(--mt-border);
   border-radius: 20px;
-  background: var(--mt-surface);
+  background: var(--mt-surface-1);
   text-align: center;
   animation: lyxy-rise 480ms var(--lyxy-ease-out) both;
 }
@@ -667,7 +667,7 @@ body:has(.profile-page) #app::before {
 
 .login-state p {
   margin: 8px 0 20px;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-sm);
   line-height: 1.8;
 }
@@ -678,20 +678,20 @@ body:has(.profile-page) #app::before {
   position: relative;
   overflow: hidden;
   padding: 30px 30px 0;
-  border: 1px solid color-mix(in srgb, var(--mt-accent) 15%, var(--mt-border));
+  border: 1px solid color-mix(in srgb, var(--mt-primary) 15%, var(--mt-border));
   border-radius: 20px;
   background:
     radial-gradient(
       110% 140% at 88% -12%,
-      color-mix(in srgb, var(--mt-accent) 18%, transparent) 0%,
+      color-mix(in srgb, var(--mt-primary) 18%, transparent) 0%,
       transparent 62%
     ),
-    linear-gradient(150deg, var(--mt-surface) 0%, var(--mt-surface) 54%, var(--mt-surface-2) 100%);
+    linear-gradient(150deg, var(--mt-surface-1) 0%, var(--mt-surface-1) 54%, var(--mt-surface-2) 100%);
   animation: lyxy-rise 520ms var(--lyxy-ease-out) both;
 }
 
 .profile-hero.is-self {
-  border-color: color-mix(in srgb, var(--mt-accent) 24%, var(--mt-border));
+  border-color: color-mix(in srgb, var(--mt-primary) 24%, var(--mt-border));
 }
 
 .hero-top {
@@ -706,9 +706,9 @@ body:has(.profile-page) #app::before {
   flex: none;
   width: 76px;
   height: 76px;
-  border: 1px solid color-mix(in srgb, var(--mt-accent) 26%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mt-primary) 26%, transparent);
   font-size: 30px;
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--mt-accent) 8%, transparent);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--mt-primary) 8%, transparent);
 }
 
 .hero-identity {
@@ -738,17 +738,17 @@ body:has(.profile-page) #app::before {
   flex-wrap: wrap;
   gap: 7px;
   margin-top: 8px;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-xs);
 }
 
 .hero-meta .mono {
-  color: var(--mt-faint);
+  color: var(--mt-text-faint);
   letter-spacing: 0.04em;
 }
 
 .meta-sep {
-  color: var(--mt-faint);
+  color: var(--mt-text-faint);
   opacity: 0.6;
 }
 
@@ -764,7 +764,7 @@ body:has(.profile-page) #app::before {
   z-index: 1;
   max-width: 62ch;
   margin-top: 18px;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-md);
   line-height: 1.8;
 }
@@ -775,8 +775,8 @@ body:has(.profile-page) #app::before {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   margin: 24px -30px 0;
-  border-top: 1px solid color-mix(in srgb, var(--mt-accent) 12%, var(--mt-border));
-  background: color-mix(in srgb, var(--mt-surface) 52%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--mt-primary) 12%, var(--mt-border));
+  background: color-mix(in srgb, var(--mt-surface-1) 52%, transparent);
 }
 
 .hero-stats > div {
@@ -784,11 +784,11 @@ body:has(.profile-page) #app::before {
 }
 
 .hero-stats > div + div {
-  border-left: 1px solid color-mix(in srgb, var(--mt-accent) 12%, var(--mt-border));
+  border-left: 1px solid color-mix(in srgb, var(--mt-primary) 12%, var(--mt-border));
 }
 
 .hero-stats dt {
-  color: var(--mt-faint);
+  color: var(--mt-text-faint);
   font-size: var(--mt-fs-xs);
   letter-spacing: 0.06em;
 }
@@ -820,7 +820,7 @@ body:has(.profile-page) #app::before {
 }
 
 .toolbar-note {
-  color: var(--mt-faint);
+  color: var(--mt-text-faint);
   font-size: var(--mt-fs-xs);
 }
 
@@ -836,7 +836,7 @@ body:has(.profile-page) #app::before {
 
 .timeline-day {
   margin: 0 0 10px 22px;
-  color: var(--mt-faint);
+  color: var(--mt-text-faint);
   font-family: var(--mt-mono);
   font-size: 11px;
   font-weight: 400;
@@ -872,38 +872,38 @@ body:has(.profile-page) #app::before {
   height: 9px;
   margin: 17px auto 0;
   border-radius: 50%;
-  background: var(--mt-accent);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--mt-accent) 12%, transparent);
+  background: var(--mt-primary);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--mt-primary) 12%, transparent);
 }
 
 .activity-row.is-wish .activity-dot {
-  background: var(--mt-sage);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--mt-sage) 14%, transparent);
+  background: var(--mt-success);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--mt-success) 14%, transparent);
 }
 
 .activity-row.is-content .activity-dot {
-  background: var(--mt-blue);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--mt-blue) 14%, transparent);
+  background: var(--mt-info);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--mt-info) 14%, transparent);
 }
 
 .activity-row.is-like .activity-dot {
-  background: var(--mt-color-danger);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--mt-color-danger) 14%, transparent);
+  background: var(--mt-danger);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--mt-danger) 14%, transparent);
 }
 
 .activity-card {
   padding: 14px 16px;
   border: 1px solid var(--mt-border);
   border-radius: 14px;
-  background: var(--mt-surface);
+  background: var(--mt-surface-1);
   transition:
     border-color var(--mt-dur-fast) var(--mt-ease),
     background-color var(--mt-dur-fast) var(--mt-ease);
 }
 
 .activity-card:hover {
-  border-color: color-mix(in srgb, var(--mt-accent) 24%, var(--mt-border));
-  background: color-mix(in srgb, var(--mt-accent) 3%, var(--mt-surface));
+  border-color: color-mix(in srgb, var(--mt-primary) 24%, var(--mt-border));
+  background: color-mix(in srgb, var(--mt-primary) 3%, var(--mt-surface-1));
 }
 
 .activity-head {
@@ -915,7 +915,7 @@ body:has(.profile-page) #app::before {
 
 .activity-head time {
   margin-left: auto;
-  color: var(--mt-faint);
+  color: var(--mt-text-faint);
   font-family: var(--mt-mono);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
@@ -934,7 +934,7 @@ body:has(.profile-page) #app::before {
   display: -webkit-box;
   margin-top: 6px;
   overflow: hidden;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-md);
   line-height: 1.8;
   white-space: pre-wrap;
@@ -949,7 +949,7 @@ body:has(.profile-page) #app::before {
   flex-wrap: wrap;
   gap: 14px;
   margin-top: 12px;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-xs);
   font-variant-numeric: tabular-nums;
 }
@@ -965,7 +965,7 @@ body:has(.profile-page) #app::before {
   align-items: center;
   gap: 4px;
   margin-left: auto;
-  color: var(--mt-color-primary);
+  color: var(--mt-primary-text);
   font-size: var(--mt-fs-xs);
 }
 
@@ -983,7 +983,7 @@ body:has(.profile-page) #app::before {
   padding: 44px 20px;
   border: 1px dashed var(--mt-border);
   border-radius: 18px;
-  background: color-mix(in srgb, var(--mt-surface) 58%, transparent);
+  background: color-mix(in srgb, var(--mt-surface-1) 58%, transparent);
   text-align: center;
 }
 
@@ -1004,7 +1004,7 @@ body:has(.profile-page) #app::before {
 .empty-state p {
   max-width: 36ch;
   margin: 6px 0 16px;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-sm);
   line-height: 1.75;
 }
@@ -1014,7 +1014,7 @@ body:has(.profile-page) #app::before {
 }
 
 .empty-state.locked mao-icon {
-  color: var(--mt-faint);
+  color: var(--mt-text-faint);
 }
 
 .skeleton-row {
@@ -1023,7 +1023,7 @@ body:has(.profile-page) #app::before {
   padding: 16px;
   border: 1px solid var(--mt-border);
   border-radius: 14px;
-  background: var(--mt-surface);
+  background: var(--mt-surface-1);
 }
 
 .skeleton-row + .skeleton-row {
@@ -1067,7 +1067,7 @@ body:has(.profile-page) #app::before {
 
 .panel-note {
   margin-top: 16px;
-  color: var(--mt-faint);
+  color: var(--mt-text-faint);
   font-size: var(--mt-fs-xs);
   text-align: center;
 }
@@ -1100,15 +1100,15 @@ body:has(.profile-page) #app::before {
   padding: 14px;
   border: 1px solid var(--mt-border);
   border-radius: 14px;
-  background: var(--mt-surface);
+  background: var(--mt-surface-1);
   transition:
     border-color var(--mt-dur-fast) var(--mt-ease),
     background-color var(--mt-dur-fast) var(--mt-ease);
 }
 
 .bookmark-row:hover {
-  border-color: color-mix(in srgb, var(--mt-accent) 26%, var(--mt-border));
-  background: color-mix(in srgb, var(--mt-accent) 3%, var(--mt-surface));
+  border-color: color-mix(in srgb, var(--mt-primary) 26%, var(--mt-border));
+  background: color-mix(in srgb, var(--mt-primary) 3%, var(--mt-surface-1));
 }
 
 .bookmark-copy {
@@ -1127,7 +1127,7 @@ body:has(.profile-page) #app::before {
 .bookmark-copy small {
   display: -webkit-box;
   overflow: hidden;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-xs);
   line-height: 1.6;
   -webkit-box-orient: vertical;
@@ -1186,7 +1186,7 @@ body:has(.profile-page) #app::before {
   }
 
   .hero-stats > div:nth-child(n + 3) {
-    border-top: 1px solid color-mix(in srgb, var(--mt-accent) 12%, var(--mt-border));
+    border-top: 1px solid color-mix(in srgb, var(--mt-primary) 12%, var(--mt-border));
   }
 }
 
@@ -1229,7 +1229,7 @@ body:has(.profile-page) #app::before {
   padding: 24px;
   border-color: var(--mt-border);
   border-radius: var(--mt-radius);
-  background: var(--mt-surface);
+  background: var(--mt-surface-1);
   animation: none;
 }
 
@@ -1314,7 +1314,7 @@ body:has(.profile-page) #app::before {
 
 .activity-day h2 {
   margin: 26px 0 2px;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-sm);
   font-weight: 600;
 }
@@ -1345,25 +1345,25 @@ body:has(.profile-page) #app::before {
   height: 30px;
   margin: 1px 0 0;
   border-radius: 8px;
-  color: var(--mt-color-primary);
-  background: var(--mt-accent-soft);
+  color: var(--mt-primary-text);
+  background: var(--mt-primary-soft);
   box-shadow: none;
 }
 
 .activity-row.is-wish .activity-dot {
-  color: var(--mt-sage);
-  background: var(--mt-sage-soft);
+  color: var(--mt-success);
+  background: var(--mt-success-soft);
   box-shadow: none;
 }
 
 .activity-row.is-content .activity-dot {
-  color: var(--mt-blue);
-  background: var(--mt-blue-soft);
+  color: var(--mt-info);
+  background: var(--mt-info-soft);
   box-shadow: none;
 }
 
 .activity-row.is-like .activity-dot {
-  color: var(--mt-danger);
+  color: var(--mt-danger-text);
   background: var(--mt-danger-soft);
   box-shadow: none;
 }
@@ -1494,7 +1494,7 @@ body:has(.profile-page) #app::before {
   overflow: hidden;
   border-color: var(--mt-border);
   border-radius: var(--mt-radius-xl);
-  background: var(--mt-surface);
+  background: var(--mt-surface-1);
 }
 
 .hero-top {
@@ -1564,13 +1564,13 @@ body:has(.profile-page) #app::before {
   bottom: 18px;
   left: 15px;
   width: 1px;
-  background: color-mix(in srgb, var(--mt-muted) 34%, var(--mt-bg));
+  background: color-mix(in srgb, var(--mt-text-muted) 34%, var(--mt-bg));
 }
 
 .activity-day h2,
 .activity-day:first-child h2 {
   margin: 20px 0 8px 44px;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-sm);
   font-weight: 600;
 }
@@ -1602,7 +1602,7 @@ body:has(.profile-page) #app::before {
   padding: 12px;
   border: 1px solid var(--mt-border);
   border-radius: var(--mt-radius-sm);
-  background: var(--mt-surface);
+  background: var(--mt-surface-1);
 }
 
 .empty-state {

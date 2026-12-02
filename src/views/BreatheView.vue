@@ -87,7 +87,7 @@ const running = computed(() => ['inhale', 'hold', 'exhale'].includes(phase.value
           :max="totalRounds"
           :label="`第 ${Math.min(round + 1, totalRounds)} 轮`"
           show-value
-          tone="sage"
+          tone="success"
         ></mao-progress>
 
         <div class="circle-wrap" :class="phase">
@@ -145,7 +145,7 @@ const running = computed(() => ['inhale', 'hold', 'exhale'].includes(phase.value
 .breathe-card {
   position: relative;
   overflow: hidden;
-  border-color: color-mix(in srgb, var(--mt-blue) 22%, transparent);
+  border-color: color-mix(in srgb, var(--mt-info) 22%, transparent);
 }
 
 .breathe-card::before {
@@ -155,7 +155,7 @@ const running = computed(() => ['inhale', 'hold', 'exhale'].includes(phase.value
   z-index: -1;
   background: radial-gradient(
     100% 60% at 50% 0%,
-    color-mix(in srgb, var(--mt-blue) 10%, transparent) 0%,
+    color-mix(in srgb, var(--mt-info) 10%, transparent) 0%,
     transparent 70%
   );
   pointer-events: none;
@@ -174,7 +174,7 @@ const running = computed(() => ['inhale', 'hold', 'exhale'].includes(phase.value
 
 .breathe-head p:last-child {
   margin-top: 8px;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
 }
 
 .circle-wrap {
@@ -202,7 +202,7 @@ const running = computed(() => ['inhale', 'hold', 'exhale'].includes(phase.value
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--mt-accent);
+  background: var(--mt-primary);
 }
 
 .halo {
@@ -216,9 +216,9 @@ const running = computed(() => ['inhale', 'hold', 'exhale'].includes(phase.value
 .breath-circle {
   width: 184px;
   height: 184px;
-  border: 1px solid var(--mt-accent);
+  border: 1px solid var(--mt-primary);
   border-radius: 50%;
-  background: var(--mt-accent-soft);
+  background: var(--mt-primary-soft);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -235,13 +235,13 @@ const running = computed(() => ['inhale', 'hold', 'exhale'].includes(phase.value
 }
 
 .phase-label {
-  color: var(--mt-accent);
+  color: var(--mt-primary);
   font-family: var(--mt-mono);
   font-size: var(--mt-fs-sm);
 }
 
 .rounds {
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-xs);
 }
 
@@ -271,7 +271,7 @@ const running = computed(() => ['inhale', 'hold', 'exhale'].includes(phase.value
 
 .phase-hint {
   min-height: 3em;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   line-height: 1.7;
   text-align: center;
 }
@@ -288,7 +288,7 @@ const running = computed(() => ['inhale', 'hold', 'exhale'].includes(phase.value
 }
 
 .note a {
-  color: var(--mt-accent);
+  color: var(--mt-primary);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -301,7 +301,7 @@ const running = computed(() => ['inhale', 'hold', 'exhale'].includes(phase.value
 
 @keyframes pulse {
   50% {
-    box-shadow: 0 0 0 12px var(--mt-accent-soft);
+    box-shadow: 0 0 0 12px var(--mt-primary-soft);
   }
 }
 

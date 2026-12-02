@@ -81,8 +81,7 @@ function navigate(to: string) {
   z-index: 15;
   width: 72px;
   padding: 18px 12px 24px;
-  border-right: 1px solid color-mix(in srgb, var(--mt-border) 76%, transparent);
-  background: var(--mt-surface);
+  background: transparent;
   overflow-y: auto;
   overflow-x: hidden;
   transition:
@@ -96,7 +95,7 @@ function navigate(to: string) {
 .app-sidebar.is-open {
   width: var(--app-sidebar-width);
   transform: translateX(0);
-  background: var(--mt-surface);
+  background: transparent;
 }
 
 .app-sidebar:not(.is-open) .group-label {
@@ -132,12 +131,13 @@ function navigate(to: string) {
 
 .group-label {
   padding: 12px 12px 6px;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-sm);
   font-weight: 600;
 }
 
 .sidebar-link {
+  position: relative;
   justify-content: flex-start;
   min-height: 38px;
   gap: 12px;
@@ -154,12 +154,31 @@ function navigate(to: string) {
   place-items: center;
   width: 18px;
   height: 18px;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   transition: color var(--mt-dur-fast) var(--mt-ease);
 }
 
 .sidebar-link[aria-current="page"] .sidebar-icon {
-  color: var(--mt-color-primary);
+  color: var(--mt-primary-text);
+}
+
+.sidebar-link[aria-current="page"] {
+  background: transparent;
+}
+
+.sidebar-link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--mt-primary);
+}
+
+.sidebar-link[aria-current="page"] .full-label {
+  color: var(--mt-primary-text);
+  font-weight: 650;
 }
 
 .full-label {
@@ -188,17 +207,23 @@ function navigate(to: string) {
   background: var(--mt-surface-2);
 }
 
+.app-sidebar.is-open .sidebar-link[aria-current="page"]:hover {
+  background: transparent;
+}
+
 @media (max-width: 900px) {
   .app-sidebar {
     width: var(--app-sidebar-width);
     transform: translateX(-100%);
-    background: var(--mt-bg);
+    background: color-mix(in srgb, var(--mt-bg, #f6f7f9) 88%, transparent);
     box-shadow: var(--mt-shadow-overlay);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    backdrop-filter: blur(24px) saturate(150%);
   }
 
   .app-sidebar.is-open {
     transform: translateX(0);
-    background: var(--mt-bg);
+    background: color-mix(in srgb, var(--mt-bg, #f6f7f9) 88%, transparent);
   }
 
   .app-sidebar:not(.is-open) .group-label {

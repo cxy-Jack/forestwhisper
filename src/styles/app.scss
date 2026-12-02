@@ -30,7 +30,7 @@ body {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--mt-accent) 32%, transparent);
+  background: color-mix(in srgb, var(--mt-primary) 32%, transparent);
   color: var(--mt-text);
 }
 
@@ -46,12 +46,12 @@ body {
 ::-webkit-scrollbar-thumb {
   border: 3px solid transparent;
   border-radius: var(--mt-radius-pill);
-  background: color-mix(in srgb, var(--mt-muted) 30%, transparent);
+  background: color-mix(in srgb, var(--mt-text-muted) 30%, transparent);
   background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--mt-muted) 48%, transparent);
+  background: color-mix(in srgb, var(--mt-text-muted) 48%, transparent);
   background-clip: content-box;
 }
 
@@ -106,17 +106,17 @@ ul {
   background:
     radial-gradient(
       52% 46% at 12% -6%,
-      color-mix(in srgb, var(--mt-accent) 13%, transparent) 0%,
+      color-mix(in srgb, var(--mt-primary) 13%, transparent) 0%,
       transparent 64%
     ),
     radial-gradient(
       44% 40% at 94% 6%,
-      color-mix(in srgb, var(--mt-blue) 11%, transparent) 0%,
+      color-mix(in srgb, var(--mt-info) 11%, transparent) 0%,
       transparent 66%
     ),
     radial-gradient(
       52% 46% at 56% 108%,
-      color-mix(in srgb, var(--mt-sage) 8%, transparent) 0%,
+      color-mix(in srgb, var(--mt-success) 8%, transparent) 0%,
       transparent 68%
     );
 }
@@ -146,7 +146,7 @@ ul {
 
 .eyebrow {
   margin-bottom: 8px;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-family: var(--mt-mono);
   font-size: var(--mt-fs-xs);
   letter-spacing: 0.08em;
@@ -161,7 +161,7 @@ ul {
 }
 
 .page-sub {
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   line-height: var(--mt-lh);
 }
 
@@ -179,7 +179,7 @@ ul {
 }
 
 .muted {
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
 }
 
 .mono {

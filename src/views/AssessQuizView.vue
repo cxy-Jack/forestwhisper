@@ -134,7 +134,7 @@ function finish() {
 
 .guide {
   margin-bottom: 10px;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-sm);
 }
 
@@ -160,7 +160,7 @@ function finish() {
 }
 
 .options :deep(.mt-btn:not(.mt-btn-primary):hover:not(:disabled)) {
-  background: var(--mt-surface);
+  background: var(--mt-surface-1);
 }
 
 .quiz-foot {

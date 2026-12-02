@@ -1,30 +1,10 @@
 import { api } from './client'
+import { fetchFeed } from './feed'
+import type { FeedItem } from './feed'
 import { fetchWishes } from './wishes'
 import type { ApiWish } from './wishes'
 
-interface FeedAuthor {
-  uid: number
-  name: string
-}
-
-export interface FeedItem {
-  kind: 'content' | 'wish'
-  type?: string
-  id: number
-  title: string
-  excerpt: string
-  created: number
-  author: FeedAuthor
-  category?: { mid: number; name: string }
-  tags?: string[]
-  stats: { views: number; comments: number; likes: number }
-}
-
-interface FeedPage {
-  mode: string
-  items: FeedItem[]
-  next_cursor?: string
-}
+export type { FeedItem }
 
 interface LikeItem {
   id: number
@@ -73,10 +53,7 @@ export async function fetchUserFeed(uid: number, minItems = 6, maxPages = 2): Pr
   let truncated = false
 
   for (let page = 0; page < maxPages; page++) {
-    const params = new URLSearchParams({ mode: 'latest', limit: '30' })
-    if (cursor) params.set('cursor', cursor)
-
-    const data = await api<FeedPage>(`/feed?${params.toString()}`, { timeoutMs: 12_000 })
+    const data = await fetchFeed('latest', 30, cursor)
     items.push(...data.items)
 
     if (!data.next_cursor) break

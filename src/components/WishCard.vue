@@ -19,9 +19,9 @@ const bumping = ref(false)
 const busy = ref(false)
 
 const avatar = computed(() => (props.wish.author || '匿').slice(0, 1))
-const tone = computed<'accent' | 'sage' | 'blue'>(() => {
+const tone = computed<'primary' | 'info' | 'success'>(() => {
   const sum = [...(props.wish.author || '匿名')].reduce((total, char) => total + char.charCodeAt(0), 0)
-  return (['sage', 'blue', 'accent'] as const)[sum % 3]
+  return (['primary', 'info', 'success'] as const)[sum % 3]
 })
 
 async function like() {
@@ -97,12 +97,12 @@ async function like() {
 }
 
 .post-card.is-featured {
-  border: 1px solid color-mix(in srgb, var(--mt-accent) 13%, var(--mt-border));
+  border: 1px solid color-mix(in srgb, var(--mt-primary) 13%, var(--mt-border));
   background:
     linear-gradient(
       168deg,
-      color-mix(in srgb, var(--mt-accent) 8%, var(--mt-surface)) 0%,
-      var(--mt-surface) 62%
+      color-mix(in srgb, var(--mt-primary) 8%, var(--mt-surface-1)) 0%,
+      var(--mt-surface-1) 62%
     );
 }
 
@@ -132,14 +132,14 @@ async function like() {
 }
 
 .post-author:hover {
-  color: var(--mt-color-primary);
+  color: var(--mt-primary-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .post-time {
   margin-left: auto;
-  color: var(--mt-faint);
+  color: var(--mt-text-faint);
   font-family: var(--mt-mono);
   font-size: 11px;
   font-variant-numeric: tabular-nums;
@@ -168,7 +168,7 @@ async function like() {
   align-items: center;
   gap: 20px;
   margin-top: 12px;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   line-height: 1;
 }
 
@@ -181,7 +181,7 @@ async function like() {
   border: 0;
   border-radius: var(--mt-radius-pill);
   background: transparent;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-xs);
   font-variant-numeric: tabular-nums;
   transition:
@@ -194,17 +194,17 @@ async function like() {
 }
 
 .like-action[aria-pressed="true"] {
-  color: var(--mt-color-danger);
+  color: var(--mt-danger-text);
 }
 
 .action:hover {
   color: var(--mt-text);
-  background: color-mix(in srgb, var(--mt-muted) 14%, transparent);
+  background: color-mix(in srgb, var(--mt-text-muted) 14%, transparent);
 }
 
 .like-action[aria-pressed="true"]:hover {
-  color: var(--mt-color-danger);
-  background: color-mix(in srgb, var(--mt-color-danger) 14%, transparent);
+  color: var(--mt-danger-text);
+  background: color-mix(in srgb, var(--mt-danger-text) 14%, transparent);
 }
 
 .is-bumping {

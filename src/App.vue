@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
-import { RouterView, useRouter } from 'vue-router'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { RouterView, useRoute, useRouter } from 'vue-router'
 import AppNav from '@/components/AppNav.vue'
 import AppSidebar from '@/components/AppSidebar.vue'
 import SplashScreen from '@/components/SplashScreen.vue'
@@ -9,6 +9,7 @@ import { useAuth } from '@/composables/useAuth'
 const { ensureAuth } = useAuth()
 
 const router = useRouter()
+const route = useRoute()
 const showSplash = ref(true)
 const routeLoading = ref(false)
 let minLoadTimer: number | undefined
@@ -26,6 +27,7 @@ router.afterEach(() => {
 const menuQuery = window.matchMedia('(max-width: 900px)')
 const isMobile = ref(menuQuery.matches)
 const sidebarOpen = ref(!isMobile.value && localStorage.getItem('lyxy:sidebar:open') !== 'false')
+const isAuthPage = computed(() => route.name === 'login')
 
 function syncViewport() {
   isMobile.value = menuQuery.matches
@@ -68,15 +70,18 @@ onUnmounted(() => {
     <AppNav @toggle-sidebar="toggleSidebar" />
     <Transition name="backdrop">
       <button
-        v-if="sidebarOpen && isMobile"
+        v-if="sidebarOpen && isMobile && !isAuthPage"
         class="sidebar-backdrop"
         type="button"
         aria-label="关闭侧边栏"
         @click="sidebarOpen = false"
       ></button>
     </Transition>
-    <AppSidebar :open="sidebarOpen" @close="closeMobileSidebar" />
-    <main class="app-content" :class="{ 'sidebar-expanded': sidebarOpen }">
+    <AppSidebar v-if="!isAuthPage" :open="sidebarOpen" @close="closeMobileSidebar" />
+    <main
+      class="app-content"
+      :class="{ 'sidebar-expanded': sidebarOpen && !isAuthPage, 'auth-layout': isAuthPage }"
+    >
       <RouterView v-slot="{ Component, route: current }">
         <Transition name="view" mode="out-in">
           <component :is="Component" :key="current.path" />
@@ -102,7 +107,7 @@ onUnmounted(() => {
   z-index: 60;
   height: 3px;
   overflow: hidden;
-  background: color-mix(in srgb, var(--mt-accent) 12%, transparent);
+  background: color-mix(in srgb, var(--mt-primary) 12%, transparent);
 }
 
 .route-loading-bar {
@@ -110,8 +115,8 @@ onUnmounted(() => {
   width: 40%;
   height: 100%;
   border-radius: var(--mt-radius-pill);
-  background: linear-gradient(90deg, transparent, var(--mt-accent) 40%, var(--mt-sage));
-  box-shadow: 0 0 12px color-mix(in srgb, var(--mt-accent) 50%, transparent);
+  background: linear-gradient(90deg, transparent, var(--mt-primary) 40%, var(--mt-success));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--mt-primary) 50%, transparent);
   animation: route-indeterminate 1.1s var(--lyxy-ease-soft) infinite;
 }
 
@@ -144,6 +149,10 @@ onUnmounted(() => {
 
 .app-content.sidebar-expanded {
   padding-left: var(--app-sidebar-width);
+}
+
+.app-content.auth-layout {
+  padding-left: 0;
 }
 
 .sidebar-backdrop {

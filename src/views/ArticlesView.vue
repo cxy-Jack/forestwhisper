@@ -60,15 +60,15 @@ function setTab(event: Event) {
   margin-bottom: 28px;
   padding: 18px 24px;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--mt-sage) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mt-success) 16%, transparent);
   border-radius: 20px;
   background:
     radial-gradient(
       100% 130% at 88% 20%,
-      color-mix(in srgb, var(--mt-sage) 14%, transparent) 0%,
+      color-mix(in srgb, var(--mt-success) 14%, transparent) 0%,
       transparent 60%
     ),
-    linear-gradient(140deg, var(--mt-surface) 0%, var(--mt-surface-2) 100%);
+    linear-gradient(140deg, var(--mt-surface-1) 0%, var(--mt-surface-2) 100%);
   animation: lyxy-rise 520ms var(--lyxy-ease-out) both;
 }
 
@@ -94,7 +94,7 @@ function setTab(event: Event) {
   position: absolute;
   inset: 8% 6%;
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--mt-accent) 22%, transparent), transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--mt-primary) 22%, transparent), transparent 70%);
   filter: blur(8px);
 }
 

@@ -6,8 +6,9 @@ const props = withDefaults(
     open?: boolean
     heading?: string
     size?: 'sm' | 'md' | 'lg'
+    variant?: 'default' | 'search'
   }>(),
-  { open: false, heading: '', size: 'md' }
+  { open: false, heading: '', size: 'md', variant: 'default' }
 )
 
 const emit = defineEmits<{
@@ -50,7 +51,7 @@ onBeforeUnmount(() => {
       <div v-if="open" class="modal-overlay" @click.self="close">
         <div
           class="modal-panel"
-          :class="`modal-${size}`"
+          :class="[`modal-${size}`, `is-${variant}`]"
           role="dialog"
           aria-modal="true"
           :aria-label="heading || '对话框'"
@@ -96,9 +97,43 @@ onBeforeUnmount(() => {
   overflow: hidden;
   border: 1px solid var(--mt-border);
   border-radius: 4px;
-  background: var(--mt-surface);
+  background: var(--mt-surface-1);
   box-shadow: 0 20px 60px rgb(0 0 0 / 0.28);
   animation: modal-in 280ms var(--lyxy-ease-out) both;
+}
+
+.modal-panel.is-search {
+  width: min(100%, 560px);
+  max-height: min(78vh, 680px);
+  padding: 18px;
+  border: 0;
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--mt-surface-1, #ffffff) 90%, transparent);
+  box-shadow: 0 24px 80px rgb(15 23 42 / 0.16);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
+}
+
+.modal-overlay:has(.modal-panel.is-search) {
+  place-items: start center;
+  padding-top: calc(var(--app-topbar-height) + 16px);
+}
+
+.modal-panel.is-search .modal-head {
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.modal-panel.is-search .modal-title {
+  font-family: var(--mt-font);
+  font-size: var(--mt-fs-md);
+  font-weight: 650;
+}
+
+.modal-panel.is-search .modal-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
 }
 
 .modal-sm {
@@ -136,7 +171,7 @@ onBeforeUnmount(() => {
   border: 1px solid transparent;
   border-radius: 10px;
   background: transparent;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   transition:
     color var(--mt-dur-fast) var(--mt-ease),
     background-color var(--mt-dur-fast) var(--mt-ease),
@@ -220,6 +255,16 @@ onBeforeUnmount(() => {
     width: 100%;
     max-height: 88vh;
     border-radius: 4px 4px 0 0;
+  }
+
+  .modal-overlay:has(.modal-panel.is-search) {
+    padding-top: calc(var(--app-topbar-height) + 8px);
+    place-items: start center;
+  }
+
+  .modal-panel.is-search {
+    max-height: 76vh;
+    border-radius: 20px;
   }
 }
 

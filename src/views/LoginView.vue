@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { toast } from '@/maotaui'
 import { useAuth } from '@/composables/useAuth'
 import { apiRegister, apiSendRegisterCode } from '@/api/auth'
 import { ApiError } from '@/api/client'
 import mascotMain from '@/assets/mascot/lanzhu-main.png'
+import nightWindow from '@/assets/illustrations/night-window.png'
 
 const router = useRouter()
 const route = useRoute()
@@ -17,8 +19,6 @@ const password = ref('')
 const confirm = ref('')
 const code = ref('')
 const showPassword = ref(false)
-const error = ref('')
-const success = ref('')
 const agreed = ref(false)
 const loading = ref(false)
 const sending = ref(false)
@@ -46,6 +46,14 @@ function errorText(err: unknown) {
   return err instanceof ApiError ? err.message : '网络不太顺，稍后再试一次。'
 }
 
+function notifyError(content: string) {
+  toast({ tone: 'danger', content, duration: 5000, closable: true })
+}
+
+function notifySuccess(content: string) {
+  toast({ tone: 'success', content })
+}
+
 function startCountdown() {
   countdown.value = 60
   timer = window.setInterval(() => {
@@ -60,14 +68,12 @@ function startCountdown() {
 async function sendCode() {
   if (!canSendCode.value) return
   sending.value = true
-  error.value = ''
-  success.value = ''
   try {
     await apiSendRegisterCode(email.value.trim())
-    success.value = '验证码已发出，去邮箱看看，也可能在垃圾箱里。'
+    notifySuccess('验证码已发出，请查看邮箱。')
     startCountdown()
   } catch (err) {
-    error.value = errorText(err)
+    notifyError(errorText(err))
   } finally {
     sending.value = false
   }
@@ -75,8 +81,6 @@ async function sendCode() {
 
 function switchMode(next: 'login' | 'register') {
   mode.value = next
-  error.value = ''
-  success.value = ''
   password.value = ''
   confirm.value = ''
   code.value = ''
@@ -88,15 +92,14 @@ function switchMode(next: 'login' | 'register') {
 }
 
 async function submit() {
-  error.value = ''
-  success.value = ''
   if (!canSubmit.value) {
-    if (!emailValid.value) error.value = '请填写有效的邮箱地址。'
-    else if (!passwordValid.value) error.value = '密码需 8–16 位，并同时包含字母和数字。'
-    else if (!isLogin.value && username.value.trim().length < 2) error.value = '昵称至少 2 个字。'
-    else if (!isLogin.value && confirm.value !== password.value) error.value = '两次输入的密码不一致。'
-    else if (!isLogin.value && !/^[A-Za-z0-9]{6}$/.test(code.value.trim())) error.value = '验证码是 6 位字母或数字。'
-    else if (!isLogin.value && !agreed.value) error.value = '请先勾选下面的说明。'
+    if (!emailValid.value) notifyError('请填写有效的邮箱地址。')
+    else if (!passwordValid.value) notifyError('密码需 8–16 位，并同时包含字母和数字。')
+    else if (!isLogin.value && username.value.trim().length < 2) notifyError('昵称至少 2 个字。')
+    else if (!isLogin.value && confirm.value !== password.value) notifyError('两次输入的密码不一致。')
+    else if (!isLogin.value && !/^[A-Za-z0-9]{6}$/.test(code.value.trim())) {
+      notifyError('验证码是 6 位字母或数字。')
+    } else if (!isLogin.value && !agreed.value) notifyError('请先确认服务说明。')
     return
   }
 
@@ -108,11 +111,11 @@ async function submit() {
       await apiRegister(email.value.trim(), username.value.trim(), password.value, code.value.trim())
       await refreshUser()
     }
-    success.value = isLogin.value ? '欢迎回来。' : '账户已创建。'
+    notifySuccess(isLogin.value ? '登录成功。' : '账户已创建。')
     const next = typeof route.query.next === 'string' ? route.query.next : '/'
     window.setTimeout(() => router.push(next), 500)
   } catch (err) {
-    error.value = errorText(err)
+    notifyError(errorText(err))
   } finally {
     loading.value = false
   }
@@ -125,386 +128,290 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="auth-page">
-    <div class="auth-frame">
-      <!-- 品牌侧 -->
-      <aside class="auth-aside">
-        <RouterLink to="/" class="aside-brand">
-          <img :src="mascotMain" alt="" />
-          <span>林影心语</span>
-        </RouterLink>
+    <div
+      class="auth-background"
+      :style="{ backgroundImage: `url(${nightWindow})` }"
+      aria-hidden="true"
+    ></div>
 
-        <div class="aside-main">
-          <p class="aside-kicker">关于这里 · 01</p>
-          <h2>想说的话，<br />写在这里。</h2>
-          <p class="aside-lede">写心愿、做测评，或者只是坐一会儿。</p>
-          <span class="aside-rule" aria-hidden="true"></span>
-        </div>
+    <main class="auth-card">
+      <img class="auth-mascot" :src="mascotMain" alt="" />
 
-        <div class="aside-foot">
-          <span class="foot-mark" aria-hidden="true">揽</span>
-          <div>
-            <strong>揽诸</strong>
-            <small>夜里也开着</small>
-          </div>
-        </div>
-      </aside>
+      <h1 class="sr-only">{{ isLogin ? '登录' : '创建账户' }}</h1>
+      <p class="auth-lead">{{ isLogin ? '使用邮箱继续。' : '填写邮箱完成注册。' }}</p>
 
-      <!-- 表单侧 -->
-      <main class="auth-main">
-        <div class="form-wrap">
-          <div class="mode-tabs" role="tablist" aria-label="登录或注册">
+      <div class="mode-tabs" role="tablist" aria-label="登录或注册">
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="isLogin"
+          :class="{ active: isLogin }"
+          @click="switchMode('login')"
+        >
+          登录
+        </button>
+        <button
+          type="button"
+          role="tab"
+          :aria-selected="!isLogin"
+          :class="{ active: !isLogin }"
+          @click="switchMode('register')"
+        >
+          注册
+        </button>
+      </div>
+
+      <form class="fields" @submit.prevent="submit">
+        <label class="field">
+          <span>邮箱</span>
+          <input
+            v-model="email"
+            type="email"
+            placeholder="you@example.com"
+            autocomplete="email"
+            maxlength="60"
+          />
+        </label>
+
+        <label v-if="!isLogin" class="field">
+          <span>昵称</span>
+          <input
+            v-model="username"
+            type="text"
+            placeholder="别人会看到这个名字"
+            autocomplete="username"
+            maxlength="32"
+          />
+        </label>
+
+        <label v-if="!isLogin" class="field">
+          <span>验证码</span>
+          <span class="field-control code-control">
+            <input
+              v-model="code"
+              type="text"
+              inputmode="text"
+              placeholder="6 位字母或数字"
+              maxlength="6"
+            />
+            <button type="button" :disabled="!canSendCode" @click="sendCode">
+              {{ sending ? '发送中…' : countdown > 0 ? `${countdown}s` : '获取验证码' }}
+            </button>
+          </span>
+        </label>
+
+        <label class="field">
+          <span>密码</span>
+          <span class="field-control">
+            <input
+              v-model="password"
+              :type="showPassword ? 'text' : 'password'"
+              :placeholder="isLogin ? '输入密码' : '8–16 位，含字母和数字'"
+              :autocomplete="isLogin ? 'current-password' : 'new-password'"
+              maxlength="16"
+            />
             <button
+              class="eye"
               type="button"
-              role="tab"
-              :aria-selected="isLogin"
-              :class="{ active: isLogin }"
-              @click="switchMode('login')"
+              :aria-label="showPassword ? '隐藏密码' : '显示密码'"
+              @click="showPassword = !showPassword"
             >
-              登录
+              <mao-icon :name="showPassword ? 'eye-off' : 'eye'" size="17"></mao-icon>
             </button>
-            <button
-              type="button"
-              role="tab"
-              :aria-selected="!isLogin"
-              :class="{ active: !isLogin }"
-              @click="switchMode('register')"
-            >
-              注册
-            </button>
-          </div>
+          </span>
+        </label>
 
-          <header class="form-head">
-            <h1>{{ isLogin ? '欢迎回来' : '创建账户' }}</h1>
-            <p>{{ isLogin ? '登录后，心愿和拥抱会记在你名下。' : '填几项就能开始，测评结果仍然只留在本机。' }}</p>
-          </header>
+        <label v-if="!isLogin" class="field">
+          <span>确认密码</span>
+          <input
+            v-model="confirm"
+            type="password"
+            placeholder="再输入一次"
+            autocomplete="new-password"
+            maxlength="16"
+          />
+        </label>
 
-          <form class="fields" @submit.prevent="submit">
-            <label class="field">
-              <span class="field-label">邮箱</span>
-              <input
-                v-model="email"
-                type="email"
-                placeholder="you@example.com"
-                autocomplete="email"
-                maxlength="60"
-                @input="error = ''"
-              />
-            </label>
+        <label v-if="!isLogin" class="agree">
+          <input v-model="agreed" type="checkbox" />
+          <span>我知道这里不是医疗服务，遇到危机可拨打 400-161-9995。</span>
+        </label>
 
-            <label v-if="!isLogin" class="field">
-              <span class="field-label">昵称</span>
-              <input
-                v-model="username"
-                type="text"
-                placeholder="别人会看到这个名字"
-                autocomplete="username"
-                maxlength="32"
-                @input="error = ''"
-              />
-            </label>
+        <button class="submit" type="submit" :disabled="!canSubmit">
+          {{ loading ? '请稍等…' : isLogin ? '登录' : '创建账户' }}
+        </button>
+      </form>
 
-            <label v-if="!isLogin" class="field">
-              <span class="field-label">验证码</span>
-              <span class="field-control code-control">
-                <input
-                  v-model="code"
-                  type="text"
-                  inputmode="text"
-                  placeholder="6 位字母或数字"
-                  maxlength="6"
-                  @input="error = ''"
-                />
-                <button
-                  class="code-btn"
-                  type="button"
-                  :disabled="!canSendCode"
-                  @click="sendCode"
-                >
-                  {{ sending ? '发送中…' : countdown > 0 ? `${countdown}s 后重发` : '获取验证码' }}
-                </button>
-              </span>
-            </label>
-
-            <label class="field">
-              <span class="field-label">密码</span>
-              <span class="field-control">
-                <input
-                  v-model="password"
-                  :type="showPassword ? 'text' : 'password'"
-                  :placeholder="isLogin ? '输入密码' : '8–16 位，含字母和数字'"
-                  :autocomplete="isLogin ? 'current-password' : 'new-password'"
-                  maxlength="16"
-                  @input="error = ''"
-                />
-                <button
-                  class="eye"
-                  type="button"
-                  :aria-label="showPassword ? '隐藏密码' : '显示密码'"
-                  @click="showPassword = !showPassword"
-                >
-                  <mao-icon :name="showPassword ? 'eye-off' : 'eye'" size="17"></mao-icon>
-                </button>
-              </span>
-            </label>
-
-            <label v-if="!isLogin" class="field">
-              <span class="field-label">确认密码</span>
-              <input
-                v-model="confirm"
-                type="password"
-                placeholder="再输入一次"
-                autocomplete="new-password"
-                maxlength="16"
-                @input="error = ''"
-              />
-            </label>
-
-            <label v-if="!isLogin" class="agree">
-              <input v-model="agreed" type="checkbox" />
-              <span>我了解这里不是医疗服务，遇到危机请拨打 400-161-9995。</span>
-            </label>
-
-            <p v-if="isLogin" class="login-hint">登录状态会在浏览器里保留 7 天。</p>
-
-            <p v-if="error" class="message error" role="alert">{{ error }}</p>
-            <p v-if="success" class="message success" role="status">{{ success }}</p>
-
-            <button class="submit" type="submit" :disabled="!canSubmit">
-              {{ loading ? '请稍等…' : isLogin ? '登录' : '创建账户' }}
-              <mao-icon name="arrow-right" size="16"></mao-icon>
-            </button>
-          </form>
-
-          <div class="divider"><span>或</span></div>
-
-          <button class="guest" type="button" @click="router.push('/')">先不登录，逛一逛</button>
-        </div>
-
-        <footer class="auth-foot">心愿与登录状态保存在服务端，测评结果只留在本机。</footer>
-      </main>
-    </div>
+      <RouterLink class="guest" to="/">先不登录，继续浏览</RouterLink>
+    </main>
   </div>
 </template>
 
 <style scoped>
 .auth-page {
+  position: relative;
   display: grid;
   min-height: calc(100vh - var(--app-topbar-height));
-  padding: 40px 32px;
+  padding: 48px 24px;
   place-items: center;
-  background: var(--mt-bg);
+  overflow: hidden;
 }
 
-.auth-frame {
-  display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  width: min(100%, 1000px);
-  min-height: 620px;
-  border: 1px solid var(--mt-border);
+.auth-background {
+  position: fixed;
+  inset: var(--app-topbar-height) 0 0;
+  z-index: -1;
+  background-position: center;
+  background-size: cover;
+  opacity: 0.24;
+  filter: blur(1.5px);
+  transform: scale(1.03);
+  pointer-events: none;
 }
 
-/* ── 品牌侧 ───────────────────────────── */
-
-.auth-aside {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 40px;
-  background: var(--mt-surface-2);
+.auth-page::before {
+  content: "";
+  position: fixed;
+  inset: var(--app-topbar-height) 0 0;
+  z-index: -1;
+  background:
+    radial-gradient(
+      60% 60% at 18% 12%,
+      color-mix(in srgb, var(--mt-primary) 18%, transparent) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      50% 50% at 88% 72%,
+      color-mix(in srgb, var(--mt-success) 12%, transparent) 0%,
+      transparent 70%
+    );
+  pointer-events: none;
 }
 
-.aside-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  align-self: flex-start;
-  font-family: var(--mt-font-display);
-  font-size: var(--mt-fs-md);
-  font-weight: 600;
-  letter-spacing: 0.06em;
+.auth-card {
+  width: min(100%, 460px);
+  padding: 30px;
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--mt-surface-1, #ffffff) 90%, transparent);
+  box-shadow: 0 24px 80px rgb(15 23 42 / 0.1);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
+  animation: lyxy-rise 420ms var(--lyxy-ease-out) both;
 }
 
-.aside-brand img {
-  width: 30px;
-  height: 30px;
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .auth-card {
+    background: var(--mt-surface-1, #ffffff);
+  }
+}
+
+.auth-mascot {
+  width: 54px;
+  height: 54px;
   object-fit: contain;
 }
 
-.aside-main {
-  margin: auto 0;
-}
-
-.aside-kicker {
-  color: var(--mt-faint);
-  font-family: var(--mt-mono);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-}
-
-.aside-main h2 {
-  margin: 20px 0 18px;
-  font-family: var(--mt-font-display);
-  font-size: clamp(32px, 4.4vw, 46px);
-  font-weight: 500;
-  line-height: 1.42;
-  letter-spacing: 0.04em;
-}
-
-.aside-lede {
-  color: var(--mt-muted);
-  font-size: var(--mt-fs-sm);
-  line-height: 1.95;
-  letter-spacing: 0.02em;
-}
-
-.aside-rule {
-  display: block;
-  width: 36px;
+.sr-only {
+  position: absolute;
+  width: 1px;
   height: 1px;
-  margin-top: 28px;
-  background: var(--mt-line-strong);
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
-.aside-foot {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.foot-mark {
-  display: grid;
-  width: 36px;
-  height: 36px;
-  place-items: center;
-  border: 1px solid var(--mt-line-strong);
-  color: var(--mt-muted);
-  font-family: var(--mt-font-display);
-  font-size: var(--mt-fs-sm);
-}
-
-.aside-foot div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.aside-foot strong {
-  font-size: var(--mt-fs-sm);
-  font-weight: 600;
-}
-
-.aside-foot small {
-  color: var(--mt-faint);
-  font-size: 10px;
-  letter-spacing: 0.08em;
-}
-
-/* ── 表单侧 ───────────────────────────── */
-
-.auth-main {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: 44px 56px;
-  background: var(--mt-surface);
-}
-
-.form-wrap {
-  width: min(100%, 360px);
-  margin-inline: auto;
+.auth-lead {
+  margin-top: 12px;
+  color: var(--mt-text-muted, #53595f);
+  font-size: var(--mt-fs-md);
 }
 
 .mode-tabs {
-  display: flex;
-  gap: 28px;
-  margin-bottom: 30px;
-  border-bottom: 1px solid var(--mt-border);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  margin-top: 22px;
+  padding: 3px;
+  border-radius: var(--mt-radius-pill);
+  background: color-mix(
+    in srgb,
+    var(--mt-text-muted, #53595f) 10%,
+    var(--mt-surface-1, #ffffff)
+  );
 }
 
 .mode-tabs button {
-  position: relative;
-  padding: 0 0 12px;
+  padding: 8px 12px;
   border: 0;
+  border-radius: var(--mt-radius-pill);
   background: transparent;
-  color: var(--mt-faint);
-  font: inherit;
+  color: var(--mt-text-muted, #53595f);
   font-size: var(--mt-fs-sm);
-  letter-spacing: 0.06em;
-  cursor: pointer;
-  transition: color var(--mt-dur-fast) var(--mt-ease);
-}
-
-.mode-tabs button::after {
-  content: '';
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 1px;
-  background: var(--mt-text);
-  transform: scaleX(0);
-  transition: transform var(--mt-dur) var(--mt-ease);
+  font-weight: 600;
+  transition:
+    background-color var(--mt-dur-fast) var(--mt-ease),
+    color var(--mt-dur-fast) var(--mt-ease);
 }
 
 .mode-tabs button.active {
+  background: var(--mt-surface-1, #ffffff);
   color: var(--mt-text);
+  box-shadow: 0 1px 4px rgb(15 23 42 / 0.08);
 }
 
-.mode-tabs button.active::after {
-  transform: scaleX(1);
-}
-
-.form-head h1 {
-  font-family: var(--mt-font-display);
-  font-size: clamp(26px, 3vw, 32px);
-  font-weight: 550;
-  letter-spacing: 0.03em;
-}
-
-.form-head p {
-  margin-top: 8px;
-  color: var(--mt-muted);
-  font-size: var(--mt-fs-sm);
+.mode-tabs button:focus-visible {
+  outline: 2px solid var(--mt-primary);
+  outline-offset: 2px;
 }
 
 .fields {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  margin-top: 30px;
+  gap: 14px;
+  margin-top: 22px;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
-.field-label {
-  color: var(--mt-muted);
+.field > span:first-child {
+  color: var(--mt-text-muted, #53595f);
   font-size: var(--mt-fs-xs);
-  letter-spacing: 0.08em;
+  font-weight: 600;
 }
 
 .field input {
   width: 100%;
-  padding: 8px 0 10px;
+  height: 46px;
+  padding: 0 14px;
   border: 0;
-  border-bottom: 1px solid var(--mt-border);
-  border-radius: 0;
+  border-radius: 12px;
   outline: 0;
-  background: transparent;
+  background: color-mix(
+    in srgb,
+    var(--mt-text-muted, #53595f) 15%,
+    var(--mt-surface-1, #ffffff)
+  );
   color: var(--mt-text);
   font: inherit;
   font-size: var(--mt-fs-md);
-  letter-spacing: 0.02em;
-  transition: border-color var(--mt-dur-fast) var(--mt-ease);
+  transition:
+    background-color var(--mt-dur-fast) var(--mt-ease),
+    box-shadow var(--mt-dur-fast) var(--mt-ease);
 }
 
 .field input::placeholder {
-  color: var(--mt-faint);
+  color: var(--mt-text-faint);
 }
 
 .field input:focus {
-  border-color: var(--mt-text);
+  background: var(--mt-surface-1, #ffffff);
+  box-shadow: inset 0 0 0 1.5px var(--mt-primary);
 }
 
 .field-control {
@@ -512,161 +419,97 @@ onBeforeUnmount(() => {
   display: block;
 }
 
-.eye,
-.code-btn {
+.field-control input {
+  padding-right: 48px;
+}
+
+.field-control button {
   position: absolute;
   top: 50%;
-  right: 0;
-  display: grid;
-  place-items: center;
-  transform: translateY(-40%);
+  right: 10px;
+  padding: 4px 2px;
   border: 0;
   background: transparent;
-  color: var(--mt-muted);
-  cursor: pointer;
+  color: var(--mt-primary-text);
+  font: inherit;
+  font-size: var(--mt-fs-xs);
+  transform: translateY(-50%);
 }
 
-.eye {
-  width: 28px;
-  height: 28px;
+.field-control button:disabled {
+  color: var(--mt-text-faint);
 }
 
-.eye:hover,
-.code-btn:not(:disabled):hover {
+.field-control .eye {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--mt-text-muted, #53595f);
+}
+
+.field-control button:hover:not(:disabled) {
   color: var(--mt-text);
 }
 
-.code-btn {
-  padding: 4px 0 4px 12px;
-  font: inherit;
-  font-size: var(--mt-fs-xs);
-  letter-spacing: 0.04em;
-  white-space: nowrap;
+.code-control button {
+  padding-left: 10px;
 }
 
-.code-btn:disabled {
-  color: var(--mt-faint);
-  cursor: not-allowed;
-}
-
-.code-hint {
-  color: var(--mt-faint);
-  font-family: var(--mt-mono);
-  font-size: 11px;
-}
-
-.agree,
-.remember {
-  display: inline-flex;
+.agree {
+  display: flex;
   align-items: flex-start;
   gap: 8px;
-  cursor: pointer;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-xs);
   line-height: 1.6;
 }
 
-.agree input,
-.remember input {
+.agree input {
   flex: none;
-  width: 13px;
-  height: 13px;
-  margin-top: 2px;
-  accent-color: var(--mt-accent);
-}
-
-.form-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: var(--mt-fs-xs);
-}
-
-.row-note {
-  color: var(--mt-faint);
-}
-
-.login-hint {
-  color: var(--mt-faint);
-  font-size: var(--mt-fs-xs);
-}
-
-.message {
-  margin: -4px 0 0;
-  font-size: var(--mt-fs-xs);
-  line-height: 1.6;
-}
-
-.message.error {
-  color: var(--mt-color-danger);
-}
-
-.message.success {
-  color: var(--mt-sage);
+  width: 15px;
+  height: 15px;
+  margin: 2px 0 0;
+  accent-color: var(--mt-primary);
 }
 
 .submit {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
   height: 46px;
-  margin-top: 4px;
-  border: 1px solid var(--mt-text);
-  background: var(--mt-text);
-  color: var(--mt-bg);
-  font: inherit;
-  font-size: var(--mt-fs-sm);
-  letter-spacing: 0.1em;
-  cursor: pointer;
+  margin-top: 2px;
+  border: 0;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-primary);
+  color: var(--mt-on-primary);
+  font-size: var(--mt-fs-md);
+  font-weight: 650;
   transition:
     background-color var(--mt-dur-fast) var(--mt-ease),
-    color var(--mt-dur-fast) var(--mt-ease),
     opacity var(--mt-dur-fast) var(--mt-ease);
 }
 
 .submit:hover:not(:disabled) {
-  background: transparent;
-  color: var(--mt-text);
+  background: color-mix(in srgb, var(--mt-primary) 86%, var(--mt-text));
 }
 
 .submit:disabled {
-  opacity: 0.4;
+  background: color-mix(
+    in srgb,
+    var(--mt-text-muted, #53595f) 15%,
+    var(--mt-surface-1, #ffffff)
+  );
+  color: var(--mt-text-faint, #898d91);
+  opacity: 1;
   cursor: not-allowed;
-}
-
-.divider {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 24px 0;
-  color: var(--mt-faint);
-  font-size: 10px;
-  letter-spacing: 0.1em;
-}
-
-.divider::before,
-.divider::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--mt-border);
 }
 
 .guest {
   display: block;
-  width: 100%;
-  padding: 8px;
-  border: 0;
-  background: transparent;
-  color: var(--mt-muted);
-  font: inherit;
+  margin-top: 18px;
+  color: var(--mt-text-muted, #53595f);
   font-size: var(--mt-fs-sm);
-  letter-spacing: 0.04em;
-  cursor: pointer;
-  transition: color var(--mt-dur-fast) var(--mt-ease);
+  text-align: center;
 }
 
 .guest:hover {
@@ -675,36 +518,15 @@ onBeforeUnmount(() => {
   text-underline-offset: 4px;
 }
 
-.auth-foot {
-  margin-top: 36px;
-  color: var(--mt-faint);
-  font-size: 10px;
-  letter-spacing: 0.04em;
-  text-align: center;
-}
-
-@media (max-width: 760px) {
+@media (max-width: 640px) {
   .auth-page {
-    padding: 0;
+    padding: 20px 14px 36px;
   }
 
-  .auth-frame {
-    grid-template-columns: 1fr;
-    min-height: 100vh;
-    border: 0;
+  .auth-card {
+    padding: 24px 20px;
+    border-radius: 22px;
   }
 
-  .auth-aside {
-    min-height: 220px;
-    padding: 28px;
-  }
-
-  .aside-main h2 {
-    font-size: 30px;
-  }
-
-  .auth-main {
-    padding: 32px 28px 28px;
-  }
 }
 </style>

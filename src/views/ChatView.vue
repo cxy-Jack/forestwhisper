@@ -310,7 +310,7 @@ onBeforeUnmount(() => controller?.abort())
 }
 
 .chat-id p {
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-xs);
 }
 
@@ -322,7 +322,7 @@ onBeforeUnmount(() => controller?.abort())
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--mt-sage-soft);
+  background: var(--mt-success-soft);
 }
 
 .chat-avatar img {
@@ -340,7 +340,7 @@ onBeforeUnmount(() => controller?.abort())
   height: 10px;
   border: 2px solid var(--mt-bg);
   border-radius: 50%;
-  background: var(--mt-sage);
+  background: var(--mt-success);
 }
 
 .chat-id h1 {
@@ -378,7 +378,7 @@ onBeforeUnmount(() => controller?.abort())
   height: 34px;
   object-fit: contain;
   border-radius: 50%;
-  background: var(--mt-sage-soft);
+  background: var(--mt-success-soft);
 }
 
 .message {
@@ -386,11 +386,11 @@ onBeforeUnmount(() => controller?.abort())
 }
 
 .message.user {
-  background: var(--mt-accent-soft);
+  background: var(--mt-primary-soft);
 }
 
 .message.companion {
-  background: var(--mt-surface);
+  background: var(--mt-surface-1);
 }
 
 .message p + p {
@@ -406,7 +406,7 @@ onBeforeUnmount(() => controller?.abort())
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--mt-muted);
+  background: var(--mt-text-muted);
   animation: bob 1s ease-in-out infinite;
 }
 
@@ -433,7 +433,7 @@ onBeforeUnmount(() => controller?.abort())
 }
 
 .chat-disclaimer {
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-xs);
   line-height: 1.6;
   text-align: center;

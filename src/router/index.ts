@@ -45,6 +45,12 @@ const routes: RouteRecordRaw[] = [
     meta: { title: '阅读' }
   },
   {
+    path: '/content/:id',
+    name: 'content-detail',
+    component: () => import('@/views/ContentView.vue'),
+    meta: { title: '内容' }
+  },
+  {
     path: '/chat',
     name: 'chat',
     component: () => import('@/views/ChatView.vue'),

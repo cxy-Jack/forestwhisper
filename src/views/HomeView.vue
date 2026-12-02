@@ -1,618 +1,428 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
-import WishCard from '@/components/WishCard.vue'
-import { useWishesStore } from '@/stores/wishes'
-import { useAuth } from '@/composables/useAuth'
-import { eventValue } from '@/maotaui'
-import mascotMain from '@/assets/mascot/lanzhu-main.png'
-import nightWindow from '@/assets/illustrations/night-window.png'
+import { computed, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
+import { fetchFeed } from '@/api/feed'
+import type { FeedItem, FeedPage } from '@/api/feed'
+import { ApiError } from '@/api/client'
+import { articles } from '@/data/articles'
 
-const store = useWishesStore()
-const router = useRouter()
-const { user, ready, ensureAuth } = useAuth()
+type FeedMode = FeedPage['mode']
 
-const now = ref(new Date())
-let clockTimer: number | undefined
-
-onMounted(() => {
-  clockTimer = window.setInterval(() => (now.value = new Date()), 30_000)
-  ensureAuth()
-  store.ensureLoaded()
-})
-
-onBeforeUnmount(() => {
-  if (clockTimer) window.clearInterval(clockTimer)
-})
-
-const clockLabel = computed(() => {
-  const hours = String(now.value.getHours()).padStart(2, '0')
-  const minutes = String(now.value.getMinutes()).padStart(2, '0')
-  return `${hours}:${minutes}`
-})
-
-const draft = ref('')
-const posted = ref(false)
-const posting = ref(false)
-const postError = ref('')
-const canPost = computed(() => draft.value.trim().length >= 2 && !posting.value)
-
-function setDraft(event: Event) {
-  draft.value = eventValue(event).slice(0, 200)
-  postError.value = ''
+interface StreamItem {
+  key: string
+  href: string
+  label: '文章' | '帖子'
+  title: string
+  excerpt: string
+  authorName: string
+  authorUid?: number
+  meta: string
+  category?: string
+  tags?: string[]
+  comments?: number
+  likes?: number
+  views?: number
 }
 
-async function submitWish() {
-  if (!canPost.value) return
-  if (!ready.value) await ensureAuth()
+const mode = ref<FeedMode>('recommend')
+const contentItems = ref<FeedItem[]>([])
+const cursor = ref('')
+const loading = ref(false)
+const error = ref('')
+let requestId = 0
 
-  posting.value = true
-  postError.value = ''
+const hasMore = computed(() => !!cursor.value)
+
+const articleItems = computed<StreamItem[]>(() =>
+  articles
+    .filter((article) => article.kind === 'article')
+    .map((article) => ({
+      key: `article-${article.id}`,
+      href: `/articles/${article.id}`,
+      label: '文章',
+      title: article.title,
+      excerpt: article.digest,
+      authorName: article.author || '林影心语',
+      meta: `${article.minutes} 分钟`,
+      tags: article.tags
+    }))
+)
+
+const streamItems = computed<StreamItem[]>(() => {
+  const posts = contentItems.value.map<StreamItem>((item) => ({
+    key: `content-${item.id}`,
+    href: `/content/${item.id}`,
+    label: item.type === 'article' ? '文章' : '帖子',
+    title: item.title,
+    excerpt: item.excerpt,
+    authorName: item.author.name || '匿名',
+    authorUid: item.author.uid || undefined,
+    meta: relativeTime(item.created),
+    category: item.category?.name,
+    comments: item.stats.comments,
+    likes: item.stats.likes,
+    views: item.stats.views
+  }))
+
+  const merged: StreamItem[] = []
+  let articleIndex = 0
+  for (const post of posts) {
+    merged.push(post)
+    const article = articleItems.value[articleIndex]
+    if (article) {
+      merged.push(article)
+      articleIndex++
+    }
+  }
+  merged.push(...articleItems.value.slice(articleIndex))
+  return merged
+})
+
+function relativeTime(seconds: number) {
+  const diff = Math.max(0, Math.floor(Date.now() / 1000) - seconds)
+  if (diff < 60) return '刚刚'
+  if (diff < 3600) return `${Math.floor(diff / 60)} 分钟前`
+  if (diff < 86_400) return `${Math.floor(diff / 3600)} 小时前`
+  if (diff < 7 * 86_400) return `${Math.floor(diff / 86_400)} 天前`
+
+  const date = new Date(seconds * 1000)
+  return `${date.getMonth() + 1}月${date.getDate()}日`
+}
+
+function avatarTone(item: StreamItem): 'primary' | 'info' | 'success' {
+  const tones = ['primary', 'info', 'success'] as const
+  const seed = [...item.authorName].reduce((sum, char) => sum + char.charCodeAt(0), 0)
+  return tones[seed % tones.length]
+}
+
+async function load(reset = true) {
+  if (!reset && (!cursor.value || loading.value)) return
+
+  const currentRequest = ++requestId
+  loading.value = true
+  error.value = ''
+
   try {
-    await store.addWish(draft.value.trim(), user.value?.name || '匿名')
-    draft.value = ''
-    posted.value = true
-    window.setTimeout(() => (posted.value = false), 3200)
-  } catch {
-    postError.value = '没挂上去，可能是网络断了，再试一次。'
+    const page = await fetchFeed(mode.value, 20, reset ? '' : cursor.value)
+    if (currentRequest !== requestId) return
+
+    const content = page.items.filter((item) => item.kind === 'content')
+    contentItems.value = reset ? content : [...contentItems.value, ...content]
+    cursor.value = page.next_cursor ?? ''
+  } catch (err) {
+    if (currentRequest !== requestId) return
+    error.value = err instanceof ApiError ? err.message : '内容没有加载出来，再试一次。'
   } finally {
-    posting.value = false
+    if (currentRequest === requestId) loading.value = false
   }
 }
 
-const visibleWishes = computed(() => store.wishes.slice(0, 8))
+function setMode(next: FeedMode) {
+  if (mode.value === next) return
+  mode.value = next
+  cursor.value = ''
+  load()
+}
 
-const railLinks = [
-  { label: '做一份心理测评', to: '/assess' },
-  { label: '翻两篇有出处的文章', to: '/articles' },
-  { label: '找个人说说话', to: '/chat' }
-]
+onMounted(() => load())
 </script>
 
 <template>
-  <div class="home-page">
-    <section class="page home-container">
-      <!-- ── Hero：直接写一句 ─────────────────────────── -->
-      <section class="hero-card" aria-label="写一句心愿">
-        <div class="hero-copy">
-          <p class="hero-eyebrow">
-            <span class="live-dot" aria-hidden="true"></span>
-            心愿墙 · {{ store.total }} 条
-          </p>
-          <h1 class="hero-title">写一句，挂上去。</h1>
+  <div class="page home-page">
+    <main class="home-feed">
+      <header class="stream-toolbar">
+        <nav class="mode-switch" role="tablist" aria-label="信息流排序">
+          <button
+            type="button"
+            role="tab"
+            :class="{ active: mode === 'recommend' }"
+            :aria-selected="mode === 'recommend'"
+            @click="setMode('recommend')"
+          >
+            推荐
+          </button>
+          <button
+            type="button"
+            role="tab"
+            :class="{ active: mode === 'latest' }"
+            :aria-selected="mode === 'latest'"
+            @click="setMode('latest')"
+          >
+            最新
+          </button>
+        </nav>
+      </header>
 
-          <div class="quick-post">
-            <mao-text-area
-              label="想说的话"
-              placeholder="此刻想说点什么，不用留名。"
-              rows="2"
-              :value="draft"
-              @mt-input="setDraft"
-            ></mao-text-area>
-
-            <div class="post-row">
-              <span class="post-note">
-                {{ user ? `会以「${user.name}」的名字挂上去` : '不用登录，会以「匿名」挂上去' }}
-              </span>
-              <mao-button color="primary" :disabled="!canPost ? '' : undefined" @click="submitWish">
-                {{ posting ? '正在挂…' : '挂上去' }}
-              </mao-button>
-            </div>
-            <p v-if="posted" class="post-hint" role="status">挂好了，往下就能看到。</p>
-            <p v-else-if="postError" class="post-hint is-error" role="alert">{{ postError }}</p>
-          </div>
+      <section class="stream" aria-live="polite">
+        <div v-if="error" class="feed-feedback">
+          <mao-notice tone="danger" title="内容没有加载出来">{{ error }}</mao-notice>
+          <mao-button variant="light" size="sm" @click="load()">重新加载</mao-button>
         </div>
 
-        <div class="hero-visual" aria-hidden="true">
-          <div class="hero-scene" :style="{ backgroundImage: `url(${nightWindow})` }"></div>
-          <img class="hero-mascot" :src="mascotMain" alt="" />
-        </div>
-      </section>
+        <article v-for="item in streamItems" :key="item.key" class="stream-item">
+          <mao-avatar
+            :label="(item.authorName || '林').slice(0, 1)"
+            :tone="avatarTone(item)"
+            size="md"
+          ></mao-avatar>
 
-      <div class="home-grid">
-        <div class="feed-column">
-          <header class="panel-intro">
-            <div class="intro-meta">
-              <span>{{ store.total }} 条心愿在墙上</span>
-              <span class="meta-sep" aria-hidden="true">·</span>
-              <span>此刻 {{ clockLabel }}</span>
-            </div>
-            <h2 class="intro-title">看看大家说了什么</h2>
-            <p class="intro-sub">看到哪句想回，就回一句。</p>
-          </header>
-
-          <Transition name="feed-swap" mode="out-in">
-            <div class="feed" key="feed">
-              <p v-if="store.degraded && visibleWishes.length" class="feed-note">
-                完整的心愿墙有点慢，先给你看最新的几条。
-              </p>
-
-              <p v-if="store.loading && !visibleWishes.length" class="feed-empty">
-                正在把墙上的话取回来……
-              </p>
-
-              <div v-else-if="store.error && !visibleWishes.length" class="feed-error" role="alert">
-                <p>{{ store.error }}</p>
-                <mao-button variant="bordered" size="sm" @click="store.refresh()">
-                  再试一次
-                </mao-button>
-              </div>
-
-              <p v-else-if="!visibleWishes.length" class="feed-empty">
-                这一栏还没有人说话，你可以第一个。
-              </p>
-
-              <div
-                v-for="(wish, index) in visibleWishes"
-                :key="wish.id"
-                class="feed-item"
-                :style="{ '--i': index }"
+          <div class="stream-body">
+            <header class="stream-meta">
+              <RouterLink
+                v-if="item.authorUid"
+                :to="`/user/${item.authorUid}`"
+                class="author"
               >
-                <WishCard :wish="wish" />
-              </div>
-            </div>
-          </Transition>
+                {{ item.authorName }}
+              </RouterLink>
+              <strong v-else>{{ item.authorName }}</strong>
+              <span class="kind">{{ item.label }}</span>
+              <time>{{ item.meta }}</time>
+            </header>
 
-          <mao-button variant="bordered" class="feed-more" @click="router.push('/wishes')">
-            看看墙上全部 {{ store.total }} 条
-            <mao-icon name="arrow-right" size="16"></mao-icon>
+            <RouterLink :to="item.href" class="stream-link">
+              <h2 v-if="item.title">{{ item.title }}</h2>
+              <p>{{ item.excerpt }}</p>
+            </RouterLink>
+
+            <footer class="stream-foot">
+              <span v-if="item.category">{{ item.category }}</span>
+              <span v-for="tag in item.tags?.slice(0, 2)" :key="tag">{{ tag }}</span>
+              <span v-if="item.comments">
+                <mao-icon name="message-circle" size="14"></mao-icon>
+                {{ item.comments }}
+              </span>
+              <span v-if="item.likes">
+                <mao-icon name="heart" size="14"></mao-icon>
+                {{ item.likes }}
+              </span>
+              <span v-if="item.views">
+                <mao-icon name="eye" size="14"></mao-icon>
+                {{ item.views }}
+              </span>
+              <RouterLink :to="item.href" class="read-link">查看详情</RouterLink>
+            </footer>
+          </div>
+        </article>
+
+        <div v-if="loading" class="loading-state" aria-live="polite">
+          <span class="loading-dot"></span>
+          正在加载帖子
+        </div>
+
+        <div v-if="hasMore" class="load-more">
+          <mao-button variant="light" :disabled="loading ? '' : undefined" @click="load(false)">
+            {{ loading ? '加载中…' : '加载更多' }}
           </mao-button>
         </div>
-
-        <aside class="home-rail" aria-label="更多入口">
-          <div class="rail-card">
-            <div class="rail-top">
-              <span class="rail-kicker">歇一会儿</span>
-              <span class="rail-line" aria-hidden="true"></span>
-            </div>
-
-            <div class="breath-row">
-              <div class="ritual-orb" aria-hidden="true">
-                <span class="orb-ring"></span>
-                <span class="orb-core"></span>
-              </div>
-              <div class="breath-copy">
-                <h2>跟着圆呼吸</h2>
-                <p>吸 4 秒，停 7 秒，呼 8 秒。</p>
-              </div>
-            </div>
-
-            <mao-button color="primary" block @click="router.push('/breathe')">
-              走三轮
-            </mao-button>
-
-            <nav class="rail-links">
-              <RouterLink v-for="link in railLinks" :key="link.to" :to="link.to">
-                <span>{{ link.label }}</span>
-                <mao-icon name="arrow-right" size="15"></mao-icon>
-              </RouterLink>
-            </nav>
-
-            <p class="rail-note">
-              如果很难受，可以拨打
-              <mao-link href="tel:4001619995">400-161-9995</mao-link>。
-            </p>
-          </div>
-        </aside>
-      </div>
-    </section>
+      </section>
+    </main>
   </div>
 </template>
 
 <style scoped>
-.home-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 360px);
-  gap: 40px;
-  align-items: start;
-  margin-top: 40px;
-}
-
-.home-container {
-  width: min(100% - 64px, 1320px);
+.home-page {
+  width: min(100% - 64px, 760px);
   margin-inline: auto;
 }
 
-/* ── Hero ───────────────────────────────── */
-
-.hero-card {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  align-items: center;
-  min-height: 320px;
-  overflow: hidden;
-  border: 1px solid var(--mt-border);
-  border-radius: 4px;
-  background: var(--mt-surface);
-  animation: lyxy-rise 560ms var(--lyxy-ease-out) both;
+.home-feed {
+  min-width: 0;
 }
 
-.hero-copy {
-  position: relative;
-  z-index: 2;
-  padding: 36px 8px 36px 40px;
-}
-
-.hero-eyebrow {
+.stream-toolbar {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--mt-muted);
-  font-family: var(--mt-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
+  justify-content: flex-end;
+  margin-bottom: 12px;
 }
 
-.hero-title {
-  margin-top: 14px;
-  font-family: var(--mt-font-display);
-  font-size: clamp(24px, 3vw, 34px);
+.mode-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-surface-2);
+}
+
+.mode-switch button {
+  padding: 7px 14px;
+  border: 0;
+  border-radius: var(--mt-radius-pill);
+  background: transparent;
+  color: var(--mt-text-muted);
+  font-size: var(--mt-fs-sm);
   font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.01em;
-  animation: lyxy-rise 560ms var(--lyxy-ease-out) 60ms both;
+  transition:
+    background-color var(--mt-dur-fast) var(--mt-ease),
+    color var(--mt-dur-fast) var(--mt-ease);
 }
 
-.quick-post {
-  margin-top: 20px;
-  animation: lyxy-rise 560ms var(--lyxy-ease-out) 120ms both;
+.mode-switch button.active {
+  background: var(--mt-surface-1);
+  color: var(--mt-text);
 }
 
-.post-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 16px;
+.mode-switch button:focus-visible {
+  outline: 2px solid var(--mt-primary);
+  outline-offset: 2px;
 }
 
-.post-row mao-segmented {
-  flex: 1 1 260px;
-  min-width: 0;
-}
-
-.post-note {
-  color: var(--mt-faint);
-  font-size: var(--mt-fs-xs);
-  line-height: 1.7;
-}
-
-.post-hint {
-  margin-top: 10px;
-  color: var(--mt-sage);
-  font-size: var(--mt-fs-xs);
-}
-
-.post-hint.is-error {
-  color: var(--mt-color-danger);
-}
-
-.hero-visual {
-  position: relative;
-  align-self: stretch;
-  min-height: 320px;
-}
-
-.hero-scene {
-  position: absolute;
-  inset: 0;
-  background-position: center;
-  background-size: cover;
-  opacity: 0.85;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 42%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 42%);
-}
-
-.hero-mascot {
-  position: absolute;
-  left: 50%;
-  bottom: -6px;
-  width: clamp(180px, 20vw, 248px);
-  transform: translateX(-50%);
-}
-
-/* ── 信息流 ───────────────────────────────── */
-
-.feed-column {
+.stream {
   display: flex;
   flex-direction: column;
+  gap: 10px;
+}
+
+.stream-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 14px;
+  padding: 20px 22px;
+  border-radius: var(--mt-radius-lg);
+  background: var(--mt-surface-1);
+  transition:
+    background-color var(--mt-dur-fast) var(--mt-ease),
+    transform var(--mt-dur-fast) var(--mt-ease);
+}
+
+.stream-item:hover {
+  background: color-mix(in srgb, var(--mt-primary) 4%, var(--mt-surface-1));
+}
+
+.stream-body {
   min-width: 0;
 }
 
-.home-rail {
-  position: sticky;
-  top: calc(var(--app-topbar-height) + 24px);
-  display: flex;
-  flex-direction: column;
-  gap: 26px;
-  min-width: 0;
-}
-
-.panel-intro {
-  padding: 4px 0 22px;
-}
-
-.intro-meta {
+.stream-meta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 7px;
-  color: var(--mt-faint);
+  gap: 6px;
+}
+
+.stream-meta .author,
+.stream-meta strong {
+  font-size: var(--mt-fs-sm);
+  font-weight: 650;
+}
+
+.stream-meta .author:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.kind {
+  padding: 2px 7px;
+  border-radius: var(--mt-radius-pill);
+  background: var(--mt-primary-soft);
+  color: var(--mt-primary-text);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.stream-meta time {
+  margin-left: auto;
+  color: var(--mt-text-faint);
   font-family: var(--mt-mono);
   font-size: 11px;
-  letter-spacing: 0.06em;
+  font-variant-numeric: tabular-nums;
 }
 
-.live-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--mt-sage);
-  animation: lyxy-pulse 3.2s var(--lyxy-ease-soft) infinite;
+.stream-link {
+  display: block;
+  margin-top: 7px;
 }
 
-.meta-sep {
-  opacity: 0.6;
-}
-
-.intro-title {
-  margin-top: 14px;
-  font-family: var(--mt-font-display);
-  font-size: clamp(24px, 3.1vw, 32px);
+.stream-link h2 {
+  font-family: var(--mt-font);
+  font-size: var(--mt-fs-lg);
   font-weight: 650;
-  line-height: 1.3;
+  line-height: 1.5;
 }
 
-.intro-sub {
-  max-width: 34em;
-  margin-top: 10px;
-  color: var(--mt-muted);
+.stream-link p {
+  margin-top: 3px;
+  color: var(--mt-text);
   font-size: var(--mt-fs-md);
-  line-height: 1.7;
+  line-height: 1.75;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-.feed {
+.stream-link:hover h2 {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.stream-foot {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-top: 12px;
+  color: var(--mt-text-muted);
+  font-size: var(--mt-fs-xs);
 }
 
-.feed-item {
-  animation: lyxy-rise 520ms var(--lyxy-ease-out) both;
-  animation-delay: calc(var(--i, 0) * 45ms);
+.stream-foot > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
-.feed-item + .feed-item {
-  border-top: 1px solid color-mix(in srgb, var(--mt-border) 55%, transparent);
+.read-link {
+  margin-left: auto;
+  color: var(--mt-primary-text);
+  font-weight: 600;
 }
 
-.feed-empty {
-  padding: 40px 0;
-  color: var(--mt-muted);
-  text-align: center;
+.read-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.feed-error {
+.feed-feedback {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 12px;
-  padding: 24px 0;
-  color: var(--mt-muted);
 }
 
-.feed-note {
-  color: var(--mt-faint);
+.feed-feedback mao-notice {
+  width: 100%;
+}
+
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  color: var(--mt-text-faint);
   font-size: var(--mt-fs-xs);
 }
 
-.feed-more {
-  align-self: flex-start;
-  margin-top: 22px;
-}
-
-.feed-swap-enter-active {
-  transition: opacity 260ms var(--lyxy-ease-out) 60ms;
-}
-
-.feed-swap-leave-active {
-  transition: opacity 120ms var(--lyxy-ease-soft);
-}
-
-.feed-swap-enter-from,
-.feed-swap-leave-to {
-  opacity: 0;
-}
-
-/* ── 右栏 ───────────────────────────────── */
-
-.rail-card {
-  padding: 20px;
-  border: 1px solid color-mix(in srgb, var(--mt-accent) 14%, transparent);
-  border-radius: 20px;
-  background:
-    linear-gradient(
-      160deg,
-      color-mix(in srgb, var(--mt-accent) 12%, var(--mt-surface)) 0%,
-      var(--mt-surface) 62%
-    );
-  animation: lyxy-rise 560ms var(--lyxy-ease-out) 100ms both;
-}
-
-.rail-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  color: var(--mt-faint);
-  font-family: var(--mt-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-}
-
-.rail-line {
-  width: 32px;
-  height: 1px;
-  background: color-mix(in srgb, var(--mt-muted) 40%, transparent);
-}
-
-.breath-row {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  margin: 16px 0;
-}
-
-.ritual-orb {
-  position: relative;
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-}
-
-.orb-ring {
-  position: absolute;
-  inset: 0;
-  border: 1px solid color-mix(in srgb, var(--mt-accent) 45%, transparent);
+.loading-dot {
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  animation: lyxy-breathe 19s var(--lyxy-ease-soft) infinite;
+  background: var(--mt-primary);
+  animation: lyxy-pulse 1.6s var(--lyxy-ease-soft) infinite;
 }
 
-.orb-core {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background:
-    radial-gradient(
-      circle at 34% 28%,
-      color-mix(in srgb, var(--mt-on-accent) 46%, var(--mt-accent)) 0%,
-      var(--mt-accent) 72%
-    );
-  box-shadow: 0 0 24px color-mix(in srgb, var(--mt-accent) 32%, transparent);
-  opacity: 1;
-  animation: lyxy-breathe 19s var(--lyxy-ease-soft) infinite;
-}
-
-.breath-copy {
-  min-width: 0;
-}
-
-.breath-copy h2 {
-  font-family: var(--mt-font-display);
-  font-size: var(--mt-fs-lg);
-  font-weight: 650;
-  line-height: 1.4;
-}
-
-.breath-copy p {
-  margin-top: 3px;
-  color: var(--mt-muted);
-  font-size: var(--mt-fs-xs);
-  line-height: 1.6;
-}
-
-.rail-links {
+.load-more {
   display: flex;
-  flex-direction: column;
-  margin-top: 16px;
-  padding-top: 6px;
-  border-top: 1px solid color-mix(in srgb, var(--mt-border) 55%, transparent);
+  justify-content: center;
+  padding-top: 10px;
 }
 
-.rail-links a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 9px 2px;
-  color: var(--mt-muted);
-  font-size: var(--mt-fs-sm);
-  transition: color 200ms var(--lyxy-ease-out);
-}
-
-.rail-links a:hover {
-  color: var(--mt-text);
-}
-
-.rail-links mao-icon {
-  opacity: 0.45;
-  transition:
-    opacity 200ms var(--lyxy-ease-out),
-    transform 200ms var(--lyxy-ease-out);
-}
-
-.rail-links a:hover mao-icon {
-  opacity: 1;
-  transform: translateX(2px);
-}
-
-.rail-note {
-  margin-top: 10px;
-  padding-top: 12px;
-  border-top: 1px solid color-mix(in srgb, var(--mt-border) 55%, transparent);
-  color: var(--mt-faint);
-  font-size: var(--mt-fs-xs);
-  line-height: 1.75;
-}
-
-@media (max-width: 1280px) {
-  .home-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 720px) {
+  .home-page {
+    width: min(100% - 28px, 760px);
   }
 
-  .home-rail {
-    display: none;
-  }
-
-  .home-container {
-    width: min(100% - 40px, 920px);
-  }
-}
-
-@media (max-width: 820px) {
-  .hero-card {
-    grid-template-columns: 1fr;
-  }
-
-  .hero-copy {
-    padding: 32px 28px 8px;
-  }
-
-  .hero-visual {
-    min-height: 240px;
-  }
-
-  .hero-scene {
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 30%);
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 30%);
-  }
-
-  .hero-mascot {
-    width: 190px;
-  }
-}
-
-@media (max-width: 640px) {
-  .intro-title {
-    font-size: 24px;
-  }
-
-  .filter-toolbar {
-    top: var(--app-topbar-height);
-  }
-
-  .home-container {
-    width: min(100% - 28px, 920px);
-  }
-
-  .post-row {
-    align-items: stretch;
-  }
-
-  .post-row mao-button {
-    width: 100%;
+  .stream-item {
+    padding-inline: 16px;
   }
 }
 </style>

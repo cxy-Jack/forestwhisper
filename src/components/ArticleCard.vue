@@ -13,7 +13,7 @@ const isBook = computed(() => props.article.kind === 'book')
       <div class="mt-card-body">
         <article class="article-entry">
           <header>
-            <mao-badge :tone="isBook ? 'sage' : 'blue'">{{ isBook ? '书' : '文' }}</mao-badge>
+            <mao-badge :tone="isBook ? 'success' : 'info'">{{ isBook ? '书' : '文' }}</mao-badge>
             <span>{{ isBook ? '可随时翻开' : `${article.minutes} 分钟` }}</span>
           </header>
 
@@ -48,7 +48,7 @@ const isBook = computed(() => props.article.kind === 'book')
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-family: var(--mt-mono);
   font-size: var(--mt-fs-xs);
 }
@@ -60,12 +60,12 @@ const isBook = computed(() => props.article.kind === 'book')
 }
 
 .author {
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-sm);
 }
 
 .digest {
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   line-height: var(--mt-lh);
   display: -webkit-box;
   overflow: hidden;

@@ -34,11 +34,11 @@ const band = computed(() => {
 const bandTone = computed(() => {
   switch (band.value?.level) {
     case 'minimal':
-      return 'sage'
+      return 'success'
     case 'mild':
-      return 'blue'
+      return 'info'
     case 'moderate':
-      return 'accent'
+      return 'warning'
     default:
       return 'danger'
   }
@@ -273,7 +273,7 @@ const suggestReads = computed(() => {
         >
           <mao-card padding="md" hoverable>
             <div class="mt-card-body">
-              <mao-badge :tone="article.kind === 'book' ? 'sage' : 'blue'">
+              <mao-badge :tone="article.kind === 'book' ? 'success' : 'info'">
                 {{ article.kind === 'book' ? '一本书' : '读一读' }}
               </mao-badge>
               <h2 class="mt-card-header">{{ article.title }}</h2>
@@ -283,7 +283,7 @@ const suggestReads = computed(() => {
         <RouterLink to="/breathe" aria-label="呼吸与冥想，跟着做几轮">
           <mao-card padding="md" hoverable>
             <div class="mt-card-body">
-              <mao-badge tone="accent">练习</mao-badge>
+              <mao-badge tone="primary">练习</mao-badge>
               <h2 class="mt-card-header">呼吸与冥想 · 跟着做几轮</h2>
             </div>
           </mao-card>
@@ -291,7 +291,7 @@ const suggestReads = computed(() => {
         <RouterLink to="/wishes" aria-label="心愿墙，把此刻写下来">
           <mao-card padding="md" hoverable>
             <div class="mt-card-body">
-              <mao-badge tone="accent">表达</mao-badge>
+              <mao-badge tone="primary">表达</mao-badge>
               <h2 class="mt-card-header">心愿墙 · 把此刻写下来</h2>
             </div>
           </mao-card>
@@ -346,7 +346,7 @@ const suggestReads = computed(() => {
 
 .mascot-caption {
   margin-top: 10px;
-  color: var(--mt-accent);
+  color: var(--mt-primary);
   font-family: var(--mt-font-display);
   font-size: var(--mt-fs-sm);
   letter-spacing: 0.04em;
@@ -375,8 +375,8 @@ const suggestReads = computed(() => {
   align-items: center;
   gap: 12px;
   padding: 7px 10px;
-  border-radius: var(--mt-radius-md);
-  color: var(--mt-muted);
+  border-radius: var(--mt-radius);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-sm);
   transition: background-color 220ms var(--lyxy-ease-out);
 }
@@ -394,7 +394,7 @@ const suggestReads = computed(() => {
 }
 
 .band-here {
-  color: var(--mt-accent);
+  color: var(--mt-primary);
   font-size: var(--mt-fs-xs);
 }
 
@@ -414,7 +414,7 @@ const suggestReads = computed(() => {
 }
 
 .trend-note {
-  color: var(--mt-faint);
+  color: var(--mt-text-faint);
   font-size: var(--mt-fs-xs);
 }
 
@@ -446,7 +446,7 @@ const suggestReads = computed(() => {
 }
 
 .dimension-score {
-  color: var(--mt-faint);
+  color: var(--mt-text-faint);
   font-family: var(--mt-mono);
   font-size: var(--mt-fs-xs);
   font-variant-numeric: tabular-nums;
@@ -463,13 +463,13 @@ const suggestReads = computed(() => {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: var(--mt-accent);
+  background: var(--mt-primary);
   transform-origin: left center;
   animation: dimension-grow 620ms var(--lyxy-ease-out) both;
 }
 
 .dimension-track.resource > span {
-  background: var(--mt-sage);
+  background: var(--mt-success);
 }
 
 @keyframes dimension-grow {
@@ -493,7 +493,7 @@ const suggestReads = computed(() => {
 .item-score {
   flex: none;
   min-width: 44px;
-  color: var(--mt-accent);
+  color: var(--mt-primary);
   font-family: var(--mt-mono);
   font-size: var(--mt-fs-xs);
   font-variant-numeric: tabular-nums;
@@ -513,7 +513,7 @@ const suggestReads = computed(() => {
 
 .advice h4 {
   margin-bottom: 4px;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-size: var(--mt-fs-xs);
   font-weight: 550;
   letter-spacing: 0.08em;
@@ -540,13 +540,13 @@ const suggestReads = computed(() => {
   margin-bottom: 8px;
   padding-bottom: 8px;
   border-bottom: 1px solid color-mix(in srgb, var(--mt-border) 55%, transparent);
-  color: var(--mt-faint);
+  color: var(--mt-text-faint);
   font-size: var(--mt-fs-xs);
   line-height: 1.7;
 }
 
 .back-link {
-  color: var(--mt-accent);
+  color: var(--mt-primary);
   text-decoration: underline;
   text-underline-offset: 3px;
 }

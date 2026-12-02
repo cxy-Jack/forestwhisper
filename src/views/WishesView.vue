@@ -3,22 +3,19 @@ import { computed, onMounted, ref } from 'vue'
 import WishCard from '@/components/WishCard.vue'
 import { useWishesStore } from '@/stores/wishes'
 import { useAuth } from '@/composables/useAuth'
-import { eventValue } from '@/maotaui'
+import { eventValue, toast } from '@/maotaui'
 import mascotMain from '@/assets/mascot/lanzhu-main.png'
 
 const store = useWishesStore()
 const { user, ready, ensureAuth } = useAuth()
 
 const draft = ref('')
-const posted = ref(false)
 const posting = ref(false)
-const error = ref('')
 
 const canPost = computed(() => draft.value.trim().length >= 2 && !posting.value)
 
 function setDraft(event: Event) {
   draft.value = eventValue(event).slice(0, 200)
-  error.value = ''
 }
 
 async function submit() {
@@ -26,14 +23,12 @@ async function submit() {
   if (!ready.value) await ensureAuth()
 
   posting.value = true
-  error.value = ''
   try {
     await store.addWish(draft.value.trim(), user.value?.name || '匿名')
     draft.value = ''
-    posted.value = true
-    window.setTimeout(() => (posted.value = false), 3600)
+    toast({ tone: 'success', content: '已经挂上去了。' })
   } catch {
-    error.value = '没挂上去，检查一下网络，再试一次。'
+    toast({ tone: 'danger', content: '没挂上去，检查一下网络，再试一次。', closable: true })
   } finally {
     posting.value = false
   }
@@ -82,10 +77,6 @@ onMounted(() => {
           </mao-button>
         </div>
 
-        <mao-notice v-if="posted" tone="blue" title="已挂好">
-          已经挂上去了，刷新一下就还在。
-        </mao-notice>
-        <p v-else-if="error" class="composer-error" role="alert">{{ error }}</p>
       </div>
     </mao-card>
 
@@ -93,15 +84,19 @@ onMounted(() => {
       正在把心愿取回来……
     </div>
 
-    <div v-else-if="store.error && !store.wishes.length" class="wish-error" role="alert">
-      <p>{{ store.error }}</p>
+    <div v-else-if="store.error && !store.wishes.length" class="wish-error">
+      <mao-notice tone="danger" title="心愿没有加载出来">{{ store.error }}</mao-notice>
       <mao-button variant="bordered" size="sm" @click="store.refresh()">再试一次</mao-button>
     </div>
 
     <template v-else>
-      <p v-if="store.degraded && store.wishes.length" class="wish-note">
+      <mao-notice
+        v-if="store.degraded && store.wishes.length"
+        tone="info"
+        title="只显示了最新内容"
+      >
         完整的心愿墙有点慢，先显示最新的几条。
-      </p>
+      </mao-notice>
 
       <div class="wish-list stack">
         <div v-for="wish in store.wishes" :key="wish.id" class="wish-wrap">
@@ -163,11 +158,6 @@ onMounted(() => {
   gap: 16px;
 }
 
-.composer-error {
-  color: var(--mt-color-danger);
-  font-size: var(--mt-fs-xs);
-}
-
 .wish-wrap {
   display: flex;
   flex-direction: column;
@@ -176,14 +166,8 @@ onMounted(() => {
 
 .wish-empty {
   padding: 40px 0;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   text-align: center;
-}
-
-.wish-note {
-  margin-bottom: 8px;
-  color: var(--mt-faint);
-  font-size: var(--mt-fs-xs);
 }
 
 .wish-error {
@@ -192,7 +176,10 @@ onMounted(() => {
   align-items: flex-start;
   gap: 12px;
   padding: 32px 0;
-  color: var(--mt-muted);
+}
+
+.wish-error mao-notice {
+  width: 100%;
 }
 
 .load-more {

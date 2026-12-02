@@ -42,7 +42,7 @@ const totalQuestions = computed(() =>
             <div class="scale-main">
               <div class="scale-title">
                 <h2>{{ scale.name }}</h2>
-                <mao-badge tone="accent">{{ scale.shortName }}</mao-badge>
+                <mao-badge tone="primary">{{ scale.shortName }}</mao-badge>
               </div>
               <p>{{ scale.description }}</p>
               <small>{{ scale.evidence }}</small>
@@ -61,7 +61,7 @@ const totalQuestions = computed(() =>
       </RouterLink>
     </div>
 
-    <mao-notice tone="blue" title="结果只保存在本机">
+    <mao-notice tone="info" title="结果只保存在本机">
       你可以随时重测，看看自己的变化；也可以把结果带去和咨询师讨论。
     </mao-notice>
   </div>
@@ -80,7 +80,7 @@ const totalQuestions = computed(() =>
 }
 
 .scale-index {
-  color: var(--mt-faint);
+  color: var(--mt-text-faint);
   font-family: var(--mt-mono);
   font-size: var(--mt-fs-sm);
 }
@@ -104,12 +104,12 @@ const totalQuestions = computed(() =>
 }
 
 .scale-main p {
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   line-height: var(--mt-lh);
 }
 
 .scale-main small {
-  color: var(--mt-faint);
+  color: var(--mt-text-faint);
   line-height: 1.6;
 }
 
@@ -118,14 +118,14 @@ const totalQuestions = computed(() =>
   flex-direction: column;
   align-items: flex-end;
   gap: 6px;
-  color: var(--mt-muted);
+  color: var(--mt-text-muted);
   font-family: var(--mt-mono);
   font-size: var(--mt-fs-xs);
   text-align: right;
 }
 
 .latest {
-  color: var(--mt-accent);
+  color: var(--mt-primary);
 }
 
 @media (max-width: 680px) {
